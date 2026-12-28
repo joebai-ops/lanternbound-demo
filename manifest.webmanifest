@@ -1,0 +1,9 @@
+{
+  "name": "渡灯行 · LANTERNBOUND（九州三卷横版）",
+  "short_name": "渡灯行",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0c2226",
+  "theme_color": "#0c2226"
+}
