@@ -236,12 +236,201 @@
       border: 1px solid rgba(148,163,184,0.42); background: rgba(15,23,42,0.78); color: #e2e8f0;
     }
     .toast {
-      position: absolute; top: calc(50px + var(--sat)); left: 50%; transform: translateX(-50%); z-index: 50;
+      position: absolute; top: calc(92px + var(--sat)); left: 50%; transform: translateX(-50%); z-index: 50;
       padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
       background: rgba(10, 22, 28, 0.92); border: 1.5px solid #fde047; color: #fef08a;
       pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: nowrap;
     }
     .toast.show { opacity: 1; }
+
+    /* ===================================================================== */
+    /* START-OF-GAME 3D ANIME CHARACTER CREATOR STUDIO (360° Cel-Shaded!)    */
+    /* ===================================================================== */
+    #creatorOverlay {
+      position: absolute; inset: 0; z-index: 48; display: none;
+      align-items: center; justify-content: center; padding: 10px;
+      background: radial-gradient(circle at 38% 44%, rgba(16, 48, 56, 0.94), rgba(5, 13, 18, 0.97) 75%);
+    }
+    #creatorOverlay.open { display: flex; }
+    .c3d-shell {
+      width: min(940px, 97vw); height: min(588px, 94dvh);
+      display: grid; grid-template-columns: 1.04fr 1.16fr;
+      border-radius: 18px; overflow: hidden;
+      border: 2px solid #d9a441;
+      background: linear-gradient(160deg, #0d2329, #08151b 70%);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(253, 230, 138, 0.22) inset;
+    }
+    .c3d-stage {
+      position: relative; overflow: hidden; touch-action: none;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(253, 224, 71, 0.20), rgba(20, 92, 96, 0.26) 44%, rgba(7, 19, 25, 0.95) 82%),
+        linear-gradient(180deg, #12333b 0%, #091820 100%);
+      border-right: 1.5px solid rgba(217, 164, 65, 0.35);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .c3d-halo {
+      position: absolute; width: 250px; height: 250px; border-radius: 999px; pointer-events: none;
+      border: 1.5px dashed rgba(253, 230, 138, 0.32);
+      box-shadow: 0 0 70px rgba(45, 212, 191, 0.16) inset, 0 0 40px rgba(250, 204, 21, 0.12);
+      top: 50%; left: 50%; transform: translate(-50%, -52%);
+    }
+    .c3d-pedestal {
+      position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); pointer-events: none;
+      width: 190px; height: 34px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(253, 224, 71, 0.32), rgba(45, 212, 191, 0.14) 55%, rgba(0,0,0,0) 75%);
+      border: 1px solid rgba(253, 230, 138, 0.32);
+    }
+    canvas#anime3dCanvas {
+      position: relative; z-index: 2; width: 100%; height: 100%; display: block;
+      cursor: grab; touch-action: none;
+    }
+    canvas#anime3dCanvas:active { cursor: grabbing; }
+    .c3d-stage-head {
+      position: absolute; top: 10px; left: 12px; right: 12px; z-index: 4; pointer-events: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .c3d-badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(8, 22, 28, 0.80); border: 1px solid rgba(253, 230, 138, 0.55); color: #fef08a;
+      white-space: nowrap;
+    }
+    .c3d-orbit-hint {
+      padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      background: rgba(8, 22, 28, 0.72); border: 1px solid rgba(94, 234, 212, 0.42); color: #99f6e4;
+      white-space: nowrap;
+    }
+    .c3d-cam-bar {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 5;
+      display: flex; align-items: center; gap: 5px; padding: 4px 6px; border-radius: 999px;
+      background: rgba(7, 19, 24, 0.84); border: 1px solid rgba(253, 230, 138, 0.42);
+    }
+    .c3d-cam-btn {
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
+      border: 1px solid transparent; background: transparent; color: #cbd5e1; white-space: nowrap;
+      transition: background 0.14s, color 0.14s;
+    }
+    .c3d-cam-btn.active { background: rgba(15, 118, 110, 0.82); border-color: #5eead4; color: #f0fdfa; }
+    .c3d-cam-btn:hover { color: #fef08a; }
+
+    .c3d-panel {
+      display: flex; flex-direction: column; min-height: 0; background: rgba(9, 22, 28, 0.96);
+    }
+    .c3d-panel-head {
+      padding: 11px 14px 8px; border-bottom: 1px solid rgba(217, 164, 65, 0.25);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+    }
+    .c3d-tabs {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+      padding: 8px 12px 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.18); flex-shrink: 0;
+    }
+    .c3d-tab {
+      padding: 6px 4px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      background: rgba(15, 32, 39, 0.9); border: 1px solid rgba(148, 163, 184, 0.30); color: #cbd5e1;
+      white-space: nowrap; transition: all 0.12s;
+    }
+    .c3d-tab.active {
+      background: linear-gradient(180deg, rgba(159, 18, 57, 0.85), rgba(108, 14, 42, 0.92));
+      border-color: #fde68a; color: #fffbeb; box-shadow: 0 0 12px rgba(244, 63, 94, 0.26);
+    }
+    .c3d-body {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 10px 14px 12px;
+      display: flex; flex-direction: column; gap: 10px; touch-action: pan-y;
+    }
+    .c3d-body::-webkit-scrollbar { width: 5px; }
+    .c3d-body::-webkit-scrollbar-thumb { background: rgba(217, 164, 65, 0.45); border-radius: 99px; }
+    .c3d-sec {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 8px 10px; border-radius: 11px;
+      background: rgba(14, 31, 38, 0.72); border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .c3d-sec-title {
+      font-size: 11px; font-weight: 900; color: #fde68a; letter-spacing: 0.04em;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .c3d-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .c3d-preset {
+      padding: 8px 6px; border-radius: 11px; cursor: pointer; text-align: center;
+      background: rgba(12, 26, 33, 0.92); border: 1.5px solid rgba(148, 163, 184, 0.32);
+      display: flex; flex-direction: column; align-items: center; gap: 3px; transition: all 0.12s;
+    }
+    .c3d-preset.active {
+      border-color: #fde047; background: linear-gradient(180deg, rgba(120, 53, 15, 0.45), rgba(15, 34, 41, 0.96));
+      box-shadow: 0 0 0 1.5px rgba(253, 224, 71, 0.35);
+    }
+    .c3d-preset-seal {
+      width: 30px; height: 30px; border-radius: 999px; font-family: serif; font-weight: 900; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; color: #fffbeb;
+      background: linear-gradient(180deg, #be123c, #881337); border: 1.5px solid #fde68a;
+    }
+    .c3d-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .c3d-chip {
+      padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+      background: rgba(11, 24, 30, 0.92); border: 1px solid rgba(148, 163, 184, 0.34); color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .c3d-chip.active {
+      background: rgba(15, 118, 110, 0.78); border-color: #5eead4; color: #f0fdfa;
+    }
+    .c3d-swatches { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .c3d-swatch {
+      width: 24px; height: 24px; border-radius: 999px; cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.28); transition: transform 0.12s, border-color 0.12s;
+    }
+    .c3d-swatch.active {
+      border-color: #fde047; transform: scale(1.16);
+      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.42);
+    }
+    .c3d-slider-row {
+      display: grid; grid-template-columns: 76px 1fr 34px; align-items: center; gap: 8px;
+    }
+    .c3d-slider-lbl { font-size: 11px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
+    .c3d-slider-val { font-size: 10.5px; font-weight: 800; color: #99f6e4; text-align: right; font-variant-numeric: tabular-nums; }
+    .c3d-range {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(253, 230, 138, 0.35); outline: none; cursor: pointer;
+      touch-action: pan-x;
+    }
+    .c3d-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 999px;
+      background: linear-gradient(180deg, #fef08a, #d97706); border: 2px solid #151c22; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .c3d-foot {
+      padding: 9px 12px calc(9px + var(--sab)); border-top: 1px solid rgba(217, 164, 65, 0.28);
+      display: flex; gap: 8px; align-items: center; flex-shrink: 0;
+      background: rgba(7, 18, 23, 0.96);
+    }
+
+    /* Portrait Phone Full-Screen 3D Creator (390x844 — zero page overflow!) */
+    @media (max-aspect-ratio: 1.05 / 1) {
+      #creatorOverlay { padding: 0; }
+      .c3d-shell {
+        width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; border: none;
+        grid-template-columns: 1fr; grid-template-rows: 44% 56%;
+      }
+      .c3d-stage { border-right: none; border-bottom: 1.5px solid rgba(217, 164, 65, 0.42); padding-top: var(--sat); }
+      .c3d-stage-head { top: calc(8px + var(--sat)); }
+      .c3d-halo { width: 195px; height: 195px; }
+      .c3d-pedestal { bottom: 44px; width: 150px; height: 24px; }
+      .c3d-panel-head { padding: 7px 12px 5px; }
+      .c3d-tabs { padding: 6px 8px 5px; gap: 4px; }
+      .c3d-tab { padding: 5px 2px; font-size: 11px; }
+      .c3d-body { padding: 8px 10px 10px; gap: 8px; }
+    }
+    /* Short Landscape Phone 3D Creator (844x390) */
+    @media (max-height: 450px) and (min-aspect-ratio: 1.05 / 1) {
+      #creatorOverlay { padding: 4px; }
+      .c3d-shell { width: 99vw; height: 97dvh; border-radius: 12px; grid-template-columns: 0.92fr 1.28fr; }
+      .c3d-halo { width: 170px; height: 170px; }
+      .c3d-pedestal { bottom: 38px; width: 135px; height: 22px; }
+      .c3d-panel-head { padding: 5px 10px; }
+      .c3d-tabs { padding: 4px 8px; gap: 4px; }
+      .c3d-tab { padding: 4px 2px; font-size: 10.5px; }
+      .c3d-body { padding: 6px 10px; gap: 6px; }
+      .c3d-sec { padding: 6px 8px; gap: 4px; }
+      .c3d-foot { padding: 5px 10px; }
+      .c3d-foot .btn-primary { padding: 7px 10px; font-size: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -257,7 +446,7 @@
     <!-- Sleek Translucent Control Strip -->
     <div class="top-bar">
       <button class="t-btn" id="btnChapters" type="button">选卷 (一/三)</button>
-      <button class="t-btn" id="btnWardrobe" type="button">角色·换装</button>
+      <button class="t-btn active" id="btnWardrobe" type="button">3D捏脸</button>
       <button class="t-btn accent" id="btnSceneJump" type="button">直达Boss</button>
       <button class="t-btn active" id="btnAutoRun" type="button">自动冲:开</button>
       <button class="t-btn" id="btnPause" type="button">暂停</button>
@@ -349,8 +538,1276 @@
         </div>
       </div>
     </div>
+
+    <!-- Start-of-Game 3D Anime Character Creator Studio (360° Cel-Shaded Facial Feature Editor!) -->
+    <div id="creatorOverlay">
+      <div class="c3d-shell">
+        <div class="c3d-stage" id="c3dStage">
+          <div class="c3d-halo"></div>
+          <div class="c3d-pedestal"></div>
+          <div class="c3d-stage-head">
+            <span class="c3d-badge">✦ 渡灯行 · 动漫 3D 捏脸</span>
+            <span class="c3d-orbit-hint">拖曳 360° 旋转</span>
+          </div>
+          <canvas id="anime3dCanvas"></canvas>
+          <div class="c3d-cam-bar">
+            <button class="c3d-cam-btn active" id="c3dZoomFace" type="button">近景看脸</button>
+            <button class="c3d-cam-btn" id="c3dZoomFull" type="button">全身预览</button>
+            <button class="c3d-cam-btn" id="c3dViewFront" type="button">正脸</button>
+            <button class="c3d-cam-btn" id="c3dViewProfile" type="button">侧颜看鼻</button>
+            <button class="c3d-cam-btn" id="c3dRandom" type="button">随机</button>
+          </div>
+        </div>
+        <div class="c3d-panel">
+          <div class="c3d-panel-head">
+            <div style="min-width:0;">
+              <div style="font-size:15px;font-weight:900;font-family:serif;color:#fef08a;" id="c3dHeroName">云津灵狐 · 定制 3D 渡灯使</div>
+              <div style="font-size:10.5px;color:#99f6e4;margin-top:1px;" id="c3dHeroTrait">轻灵步法 · 移速+8% · 每个五官实时可调</div>
+            </div>
+            <button class="t-btn" id="c3dBtnClose" type="button" style="flex-shrink:0;">返回</button>
+          </div>
+          <div class="c3d-tabs" id="c3dTabs">
+            <button class="c3d-tab active" data-tab="preset" type="button">角色预设</button>
+            <button class="c3d-tab" data-tab="face" type="button">脸型肤色</button>
+            <button class="c3d-tab" data-tab="eyes" type="button">眉眼瞳色</button>
+            <button class="c3d-tab" data-tab="nose" type="button">鼻梁唇妆</button>
+            <button class="c3d-tab" data-tab="hair" type="button">发型服饰</button>
+          </div>
+          <div class="c3d-body" id="c3dBody"></div>
+          <div class="c3d-foot">
+            <button class="btn-primary" id="c3dBtnConfirm" type="button">✦ 确认 3D 形象 · 启程闯关 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
+<script>
+// ============================================================================
+// ANIME 3D CEL-SHADED CHARACTER STUDIO ENGINE (Zero-Dependency Pure WebGL)
+// Studio-grade sculpted 3D anime head, 3D profile nose, fluffy fox/elf ears,
+// voluminous multi-strand hair, flowing Guofeng Tang/Hanfu robe & pibo ribbons
+// + High-res 512x512 dynamic UV anime facial feature canvas (every feature editable!)
+// + Genshin-style 2-band cel shader, hair angel-ring specular, Fresnel rim & tinted ink outlines
+// + Instant transparent 3/4 gameplay sprite & HUD portrait baker!
+// ============================================================================
+(function (global) {
+  'use strict';
+
+  const SKIN_TONES = [
+    { name: '凝脂白', base: [0.99, 0.91, 0.87], shade: [0.91, 0.76, 0.75], hex: '#fce8de' },
+    { name: '暖瓷粉', base: [0.99, 0.88, 0.83], shade: [0.90, 0.72, 0.70], hex: '#fce0d4' },
+    { name: '自然杏', base: [0.96, 0.84, 0.75], shade: [0.85, 0.68, 0.60], hex: '#f5d6bf' },
+    { name: '敦煌蜜', base: [0.91, 0.75, 0.62], shade: [0.77, 0.58, 0.47], hex: '#e8bf9e' },
+    { name: '冰玉白', base: [0.97, 0.93, 0.94], shade: [0.85, 0.79, 0.86], hex: '#f7edf0' },
+    { name: '绯霞润', base: [0.98, 0.86, 0.81], shade: [0.88, 0.69, 0.68], hex: '#fadbcf' }
+  ];
+
+  const EYE_COLORS = [
+    { name: '琥珀金', top: '#6b2908', mid: '#f59e0b', bot: '#fef08a', hex: '#f59e0b' },
+    { name: '翠玉青', top: '#054437', mid: '#14b8a6', bot: '#a7f3d0', hex: '#14b8a6' },
+    { name: '朱砂红', top: '#701218', mid: '#ef4444', bot: '#fecaca', hex: '#ef4444' },
+    { name: '星海蓝', top: '#172d78', mid: '#3b82f6', bot: '#bae6fd', hex: '#3b82f6' },
+    { name: '紫罗兰', top: '#44168a', mid: '#8b5cf6', bot: '#e9d5ff', hex: '#8b5cf6' },
+    { name: '樱花粉', top: '#78143e', mid: '#ec4899', bot: '#fbcfe8', hex: '#ec4899' },
+    { name: '碧落绿', top: '#114726', mid: '#22c55e', bot: '#bbf7d0', hex: '#22c55e' },
+    { name: '墨玉黑', top: '#0c1324', mid: '#334155', bot: '#cbd5e1', hex: '#334155' }
+  ];
+
+  const HAIR_COLORS = [
+    { name: '霜雪银', rgb: [0.92, 0.93, 0.98], shade: [0.71, 0.75, 0.88], out: [0.32, 0.35, 0.48], hex: '#ebedf9', brow: '#64748b' },
+    { name: '玄墨黑', rgb: [0.18, 0.21, 0.28], shade: [0.09, 0.11, 0.17], out: [0.06, 0.07, 0.11], hex: '#2e3547', brow: '#1e222d' },
+    { name: '朱雀绯', rgb: [0.80, 0.21, 0.27], shade: [0.54, 0.11, 0.18], out: [0.28, 0.07, 0.12], hex: '#cc3645', brow: '#7f1d1d' },
+    { name: '鎏金茶', rgb: [0.86, 0.66, 0.36], shade: [0.64, 0.43, 0.20], out: [0.34, 0.22, 0.11], hex: '#dba85c', brow: '#78350f' },
+    { name: '青黛蓝', rgb: [0.20, 0.38, 0.62], shade: [0.11, 0.22, 0.42], out: [0.07, 0.13, 0.26], hex: '#33619e', brow: '#1e3a5f' },
+    { name: '落樱粉', rgb: [0.96, 0.67, 0.76], shade: [0.76, 0.45, 0.58], out: [0.42, 0.22, 0.32], hex: '#f5abc2', brow: '#9d4c66' },
+    { name: '竹影青', rgb: [0.17, 0.56, 0.54], shade: [0.09, 0.36, 0.38], out: [0.06, 0.21, 0.23], hex: '#2b8f8a', brow: '#115e59' },
+    { name: '暮紫烟', rgb: [0.52, 0.36, 0.72], shade: [0.33, 0.20, 0.52], out: [0.18, 0.10, 0.30], hex: '#855cb8', brow: '#4c1d95' }
+  ];
+
+  const LIP_COLORS = [
+    { name: '樱花粉', hex: '#f472b6', deep: '#be185d' },
+    { name: '朱砂红', hex: '#e11d48', deep: '#881337' },
+    { name: '蜜桃橘', hex: '#fb923c', deep: '#c2410c' },
+    { name: '豆沙玫', hex: '#e87996', deep: '#9f1239' },
+    { name: '清润淡', hex: '#f5a8a3', deep: '#a85a54' }
+  ];
+
+  const OUTFIT_THEMES = [
+    { name: '翠谷青莲', main: [0.10, 0.47, 0.48], sub: [0.96, 0.95, 0.90], trim: [0.95, 0.76, 0.30], sash: [0.85, 0.18, 0.25], hex: '#1a787a' },
+    { name: '朱雀鎏金', main: [0.76, 0.15, 0.23], sub: [0.98, 0.93, 0.84], trim: [0.97, 0.80, 0.32], sash: [0.96, 0.60, 0.14], hex: '#c2263b' },
+    { name: '玄墨剑客', main: [0.15, 0.21, 0.30], sub: [0.22, 0.60, 0.58], trim: [0.92, 0.76, 0.36], sash: [0.14, 0.70, 0.68], hex: '#26364d' },
+    { name: '敦煌落霞', main: [0.80, 0.42, 0.18], sub: [0.98, 0.92, 0.80], trim: [0.97, 0.80, 0.34], sash: [0.72, 0.15, 0.29], hex: '#cc6b2e' }
+  ];
+
+  const PRESETS = [
+    {
+      id: 'fox', name: '云津灵狐', trait: '轻灵步法 · 移速+8%', badge: '狐',
+      params: {
+        presetId: 'fox', skinTone: 0, faceWidth: 1.01, chinSharp: 1.04, cheekFull: 1.04, blush: 0.68,
+        foreheadMark: 1, ears: 2,
+        eyeStyle: 3, eyeSize: 1.06, eyeSpacing: 1.0, eyeTilt: 0.14, pupilStyle: 1, eyeColor: 0,
+        browStyle: 0, browY: 0.0, browTilt: 0.04,
+        noseHeight: 1.02, noseTip: 1.08, noseSize: 0.95,
+        mouthStyle: 2, mouthSize: 1.02, mouthY: 0.0, lipColor: 0,
+        bangs: 1, backHair: 0, hairColor: 0, outfitColor: 0
+      }
+    },
+    {
+      id: 'swordsman', name: '青铜剑侍', trait: '剑气加长 · 伤害+1', badge: '剑',
+      params: {
+        presetId: 'swordsman', skinTone: 2, faceWidth: 0.97, chinSharp: 1.08, cheekFull: 0.90, blush: 0.18,
+        foreheadMark: 3, ears: 0,
+        eyeStyle: 1, eyeSize: 0.95, eyeSpacing: 1.02, eyeTilt: 0.20, pupilStyle: 0, eyeColor: 1,
+        browStyle: 1, browY: -0.08, browTilt: 0.20,
+        noseHeight: 1.20, noseTip: 1.02, noseSize: 1.0,
+        mouthStyle: 3, mouthSize: 1.0, mouthY: 0.0, lipColor: 4,
+        bangs: 2, backHair: 3, hairColor: 1, outfitColor: 2
+      }
+    },
+    {
+      id: 'phoenix', name: '朱雀灯女', trait: '凤羽浮空 · 滑翔更稳', badge: '凤',
+      params: {
+        presetId: 'phoenix', skinTone: 1, faceWidth: 1.0, chinSharp: 1.04, cheekFull: 1.05, blush: 0.72,
+        foreheadMark: 1, ears: 1,
+        eyeStyle: 0, eyeSize: 1.10, eyeSpacing: 0.98, eyeTilt: 0.04, pupilStyle: 2, eyeColor: 2,
+        browStyle: 0, browY: 0.06, browTilt: -0.05,
+        noseHeight: 0.96, noseTip: 1.12, noseSize: 0.92,
+        mouthStyle: 0, mouthSize: 1.05, mouthY: 0.0, lipColor: 1,
+        bangs: 0, backHair: 1, hairColor: 2, outfitColor: 1
+      }
+    }
+  ];
+
+  // ---------- Minimal Fast Mat4 & Vec3 Math ----------
+  function m4Mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+      }
+    }
+    return o;
+  }
+  function m4Perspective(fovRad, aspect, near, far) {
+    const f = 1 / Math.tan(fovRad / 2), nf = 1 / (near - far);
+    return new Float32Array([f / aspect,0,0,0, 0,f,0,0, 0,0,(far + near) * nf,-1, 0,0,2 * far * near * nf,0]);
+  }
+  function m4LookAt(eye, tgt, up) {
+    let zx = eye[0] - tgt[0], zy = eye[1] - tgt[1], zz = eye[2] - tgt[2];
+    let zl = Math.hypot(zx, zy, zz) || 1; zx /= zl; zy /= zl; zz /= zl;
+    let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+    let xl = Math.hypot(xx, xy, xz) || 1; xx /= xl; xy /= xl; xz /= xl;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    return new Float32Array([
+      xx, yx, zx, 0,
+      xy, yy, zy, 0,
+      xz, yz, zz, 0,
+      -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+      -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+      -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+      1
+    ]);
+  }
+  function m4Translate(x, y, z) { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]); }
+  function m4RotateY(a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); }
+  function m4RotateX(a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); }
+  function m4RotateZ(a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); }
+
+  // ---------- Smooth Mesh Builders with Outward Vertex Normals ----------
+  function computeNormals(pos, idx) {
+    const nrm = new Float32Array(pos.length);
+    for (let i = 0; i < idx.length; i += 3) {
+      const i0 = idx[i] * 3, i1 = idx[i + 1] * 3, i2 = idx[i + 2] * 3;
+      const ax = pos[i1] - pos[i0], ay = pos[i1 + 1] - pos[i0 + 1], az = pos[i1 + 2] - pos[i0 + 2];
+      const bx = pos[i2] - pos[i0], by = pos[i2 + 1] - pos[i0 + 1], bz = pos[i2 + 2] - pos[i0 + 2];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      nrm[i0] += nx; nrm[i0 + 1] += ny; nrm[i0 + 2] += nz;
+      nrm[i1] += nx; nrm[i1 + 1] += ny; nrm[i1 + 2] += nz;
+      nrm[i2] += nx; nrm[i2 + 1] += ny; nrm[i2 + 2] += nz;
+    }
+    for (let i = 0; i < nrm.length; i += 3) {
+      const l = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1;
+      nrm[i] /= l; nrm[i + 1] /= l; nrm[i + 2] /= l;
+    }
+    return nrm;
+  }
+
+  // Parametric Sculpted Anime Head Mesh (Genshin / Nendoroid golden proportions + True 3D Profile Nose!)
+  function buildAnimeHeadGeometry(p) {
+    const segU = 46, segV = 36;
+    const pos = [], uv = [], idx = [];
+    const cy = 0.88;
+    for (let iv = 0; iv <= segV; iv++) {
+      const vFrac = iv / segV;
+      const phi = vFrac * Math.PI; // 0 (top) .. PI (bottom chin)
+      const sinP = Math.sin(phi), cosP = Math.cos(phi);
+      for (let iu = 0; iu <= segU; iu++) {
+        const uFrac = iu / segU;
+        const theta = (uFrac - 0.5) * Math.PI * 2; // -PI .. +PI, 0 = straight front (+Z)
+        const sinT = Math.sin(theta), cosT = Math.cos(theta);
+
+        let x = sinP * sinT;
+        let y = cosP;
+        let z = sinP * cosT;
+
+        const fw = p.faceWidth;
+        const cs = p.chinSharp;
+        const cf = p.cheekFull;
+
+        // 1. Anime Skull & Delicate V-Jaw Sculpting
+        let rx = 0.70 * fw;
+        let ry = 0.72;
+        let rz = 0.67;
+
+        if (y < 0) {
+          const tLow = Math.min(1, -y);
+          // Smooth cute anime jaw taper toward compact chin
+          const jawTaper = 1.0 - Math.pow(tLow, 1.48) * (0.34 * cs);
+          rx *= jawTaper;
+          rz *= (1.0 - Math.pow(tLow, 1.65) * 0.20);
+          // Soft youthful anime cheek curve around y ~ -0.22
+          const cheekMask = Math.exp(-Math.pow((y + 0.22) / 0.24, 2)) * Math.exp(-Math.pow((Math.abs(theta) - 0.68) / 0.42, 2));
+          rx += cheekMask * 0.08 * (cf - 0.72);
+          // Forward cute anime chin point in side profile
+          const chinMask = Math.exp(-Math.pow((y + 0.86) / 0.22, 2)) * Math.max(0, cosT);
+          z += chinMask * 0.075 * cs;
+          y -= chinMask * 0.032 * (cs - 0.85);
+        } else {
+          // Fuller back cranium
+          if (cosT < 0) rz += (-cosT) * 0.09;
+        }
+
+        x *= rx; y *= ry; z *= rz;
+
+        // 2. Soft eye-socket planar sweep so large anime eyes sit naturally without fish-eye bulging
+        if (cosT > 0.35 && y > -0.24 && y < 0.24) {
+          const flatW = Math.exp(-Math.pow(theta / 0.78, 2)) * Math.exp(-Math.pow((y + 0.04) / 0.26, 2));
+          z *= (1.0 - flatW * 0.085);
+        }
+
+        // 3. TRUE 3D Sculpted Anime Ski-Slope Nose (crisp profile peak around y = -0.24!)
+        if (cosT > 0.62) {
+          const nw = 0.135 * p.noseSize;
+          const nMaskX = Math.exp(-Math.pow(theta / nw, 2));
+          // Slight bridge indent at eye level + crisp projecting bridge + upturned tip
+          const bridgeMask = Math.exp(-Math.pow((y + 0.15) / 0.12, 2)) * nMaskX;
+          const tipMask = Math.exp(-Math.pow((y + 0.255) / 0.062, 2)) * Math.exp(-Math.pow(theta / (nw * 0.86), 2));
+          z += bridgeMask * 0.075 * p.noseHeight + tipMask * 0.105 * p.noseTip;
+          y += tipMask * 0.025 * (p.noseTip - 0.85);
+        }
+
+        // 4. Delicate 3D Lip Pillow Contour (around y = -0.40)
+        if (cosT > 0.72) {
+          const my = -0.40 + p.mouthY * 0.045;
+          const lipMask = Math.exp(-Math.pow((y - my) / 0.058, 2)) * Math.exp(-Math.pow(theta / (0.22 * p.mouthSize), 2));
+          z += lipMask * 0.038;
+        }
+
+        pos.push(x, y + cy, z);
+
+        // Front-projected UV for distortion-free 512x512 anime face canvas!
+        const uFace = Math.max(0.01, Math.min(0.99, 0.5 + (theta / 2.04)));
+        const vFace = Math.max(0.01, Math.min(0.99, 0.5 - (y / 1.34)));
+        if (cosT < 0.06) uv.push(0.02, 0.02);
+        else uv.push(uFace, vFace);
+      }
+    }
+    const stride = segU + 1;
+    for (let iv = 0; iv < segV; iv++) {
+      for (let iu = 0; iu < segU; iu++) {
+        const a = iv * stride + iu, b = a + 1, c = a + stride, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const posArr = new Float32Array(pos), idxArr = new Uint16Array(idx);
+    return { pos: posArr, nrm: computeNormals(posArr, idxArr), uv: new Float32Array(uv), idx: idxArr };
+  }
+
+  // Smooth Ellipsoid / Tapered Lathe Primitive Builder
+  function buildLathe(profile, segU = 22, cx = 0, cy = 0, cz = 0, scaleX = 1, scaleZ = 1) {
+    const pos = [], uv = [], idx = [];
+    const nV = profile.length - 1;
+    for (let iv = 0; iv <= nV; iv++) {
+      const [r, y] = profile[iv];
+      for (let iu = 0; iu <= segU; iu++) {
+        const a = (iu / segU) * Math.PI * 2;
+        pos.push(cx + Math.sin(a) * r * scaleX, cy + y, cz + Math.cos(a) * r * scaleZ);
+        uv.push(iu / segU, iv / nV);
+      }
+    }
+    const s = segU + 1;
+    for (let iv = 0; iv < nV; iv++) {
+      for (let iu = 0; iu < segU; iu++) {
+        const a = iv * s + iu, b = a + 1, c = a + s, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const posArr = new Float32Array(pos), idxArr = new Uint16Array(idx);
+    return { pos: posArr, nrm: computeNormals(posArr, idxArr), uv: new Float32Array(uv), idx: idxArr };
+  }
+
+  // Curved 3D Beveled Anime Hair Ribbon / Lock Builder (verified outward CCW winding!)
+  function buildHairStrand(pts, widths, thicks, segRadial = 8) {
+    const pos = [], uv = [], idx = [];
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i];
+      const prev = pts[Math.max(0, i - 1)], next = pts[Math.min(n - 1, i + 1)];
+      let tx = next[0] - prev[0], ty = next[1] - prev[1], tz = next[2] - prev[2];
+      const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+      let outX = p[0], outY = (p[1] - 0.88) * 0.42, outZ = p[2];
+      const ol = Math.hypot(outX, outY, outZ) || 1; outX /= ol; outY /= ol; outZ /= ol;
+      let rx = ty * outZ - tz * outY, ry = tz * outX - tx * outZ, rz = tx * outY - ty * outX;
+      const rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; ry /= rl; rz /= rl;
+      outX = ry * tz - rz * ty; outY = rz * tx - rx * tz; outZ = rx * ty - ry * tx;
+
+      const w = widths[i], th = thicks[i];
+      for (let k = 0; k <= segRadial; k++) {
+        const ang = (k / segRadial) * Math.PI * 2;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        pos.push(
+          p[0] + rx * ca * w + outX * sa * th,
+          p[1] + ry * ca * w + outY * sa * th,
+          p[2] + rz * ca * w + outZ * sa * th
+        );
+        uv.push(k / segRadial, i / (n - 1));
+      }
+    }
+    const s = segRadial + 1;
+    for (let i = 0; i < n - 1; i++) {
+      for (let k = 0; k < segRadial; k++) {
+        const a = i * s + k, b = a + 1, c = a + s, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const posArr = new Float32Array(pos), idxArr = new Uint16Array(idx);
+    return { pos: posArr, nrm: computeNormals(posArr, idxArr), uv: new Float32Array(uv), idx: idxArr };
+  }
+
+  // Sculpted Lush Anime Hair Crown Dome (voluminous crown, graceful forehead arch framing eyes!)
+  function buildHairCapDome(fw, cy) {
+    const segU = 36, segV = 20;
+    const pos = [], uv = [], idx = [];
+    for (let iv = 0; iv <= segV; iv++) {
+      const v = iv / segV;
+      for (let iu = 0; iu <= segU; iu++) {
+        const u = iu / segU;
+        const theta = (u - 0.5) * Math.PI * 2; // 0 = front (+Z)
+        const cosT = Math.cos(theta), sinT = Math.sin(theta);
+        // Sweeps down to ~0.41*PI at forehead center, ~0.58*PI at temples, ~0.78*PI at back nape!
+        const frontFactor = Math.max(0, cosT);
+        const maxPhi = 0.78 * Math.PI - Math.pow(frontFactor, 1.35) * (0.37 * Math.PI);
+        const phi = v * maxPhi;
+        const sinP = Math.sin(phi), cosP = Math.cos(phi);
+        const rx = 0.79 * fw, ry = 0.83, rz = 0.78 + (cosT < 0 ? (-cosT) * 0.10 : 0);
+        pos.push(sinP * sinT * rx, cy + 0.06 + cosP * ry, sinP * cosT * rz - 0.03);
+        uv.push(u, v);
+      }
+    }
+    const s = segU + 1;
+    for (let iv = 0; iv < segV; iv++) {
+      for (let iu = 0; iu < segU; iu++) {
+        const a = iv * s + iu, b = a + 1, c = a + s, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const posArr = new Float32Array(pos), idxArr = new Uint16Array(idx);
+    return { pos: posArr, nrm: computeNormals(posArr, idxArr), uv: new Float32Array(uv), idx: idxArr };
+  }
+
+  function mergeGeos(list) {
+    let totalV = 0, totalI = 0;
+    for (const g of list) { totalV += g.pos.length / 3; totalI += g.idx.length; }
+    const pos = new Float32Array(totalV * 3), nrm = new Float32Array(totalV * 3), uv = new Float32Array(totalV * 2);
+    const idx = new Uint16Array(totalI);
+    let vOff = 0, iOff = 0;
+    for (const g of list) {
+      pos.set(g.pos, vOff * 3); nrm.set(g.nrm, vOff * 3); uv.set(g.uv, vOff * 2);
+      for (let k = 0; k < g.idx.length; k++) idx[iOff + k] = g.idx[k] + vOff;
+      vOff += g.pos.length / 3; iOff += g.idx.length;
+    }
+    return { pos, nrm, uv, idx };
+  }
+
+  function makeArcPts(thetaCenter, phiStart, phiEnd, rBase, rEnd, steps = 10, swayX = 0, swayZ = 0, cy = 0.88) {
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const phi = phiStart + (phiEnd - phiStart) * t;
+      const r = rBase + (rEnd - rBase) * t;
+      const th = thetaCenter + swayX * t * t;
+      pts.push([
+        Math.sin(phi) * Math.sin(th) * r,
+        cy + 0.05 + Math.cos(phi) * r * 1.04,
+        Math.sin(phi) * Math.cos(th) * r + swayZ * t * t
+      ]);
+    }
+    return pts;
+  }
+
+  // Build Complete Lush 3D Anime Hair (Crown + Bangs grazing brows + Seamless Cheek Locks + Back Hair)
+  function buildHairGeometry(p) {
+    const parts = [];
+    const fw = p.faceWidth;
+    const cy = 0.88;
+
+    // 1. Lush Crown Hair Cap Dome
+    parts.push(buildHairCapDome(fw, cy));
+
+    // Back-of-head layered volume locks
+    for (let k = -4; k <= 4; k++) {
+      const th = Math.PI + k * 0.25;
+      const pts = makeArcPts(th, 0.34, 2.30, 0.81, 0.81, 9, 0, -0.05, cy + 0.02);
+      const ws = pts.map((_, i) => 0.165 * (1 - Math.pow(i / 9, 2) * 0.42));
+      const ts = pts.map((_, i) => 0.072 * (1 - (i / 9) * 0.42));
+      parts.push(buildHairStrand(pts, ws, ts, 6));
+    }
+
+    // 2. Front Bangs (4 Distinct Anime Styles sweeping cleanly down to brow line!)
+    if (p.bangs === 0) {
+      // 齐刘海 (Lush full anime hime-cut bangs grazing right above brows!)
+      const angles = [-0.72, -0.54, -0.36, -0.18, 0.0, 0.18, 0.36, 0.54, 0.72];
+      angles.forEach((a, idx) => {
+        const edge = (idx === 0 || idx === 8);
+        const endPhi = edge ? 1.50 : (1.35 + (idx % 2) * 0.06);
+        const pts = makeArcPts(a, 0.14, endPhi, 0.80, 0.74, 9, (idx - 4) * 0.012, 0.06, cy + 0.04);
+        const ws = pts.map((_, i) => (i === 9 ? 0.016 : (0.125 - Math.abs(idx - 4) * 0.004) * (1 - Math.pow(i / 9, 1.5) * 0.55)));
+        const ts = pts.map((_, i) => (i === 9 ? 0.010 : 0.056 * (1 - (i / 9) * 0.52)));
+        parts.push(buildHairStrand(pts, ws, ts, 6));
+      });
+    } else if (p.bangs === 1) {
+      // 八字龙须 (Graceful center-parted Tang curtain bangs framing forehead mark & eyes!)
+      [-1, 1].forEach((s) => {
+        [0.09, 0.26, 0.46, 0.68].forEach((a, idx) => {
+          const endPhi = 1.24 + idx * 0.13;
+          const pts = makeArcPts(s * a, 0.12, endPhi, 0.80, 0.75, 10, s * (0.34 - idx * 0.05), 0.06, cy + 0.04);
+          const ws = pts.map((_, i) => (i === 10 ? 0.014 : 0.128 * (1 - Math.pow(i / 10, 1.4) * 0.65)));
+          const ts = pts.map((_, i) => (i === 10 ? 0.010 : 0.058 * (1 - (i / 10) * 0.55)));
+          parts.push(buildHairStrand(pts, ws, ts, 6));
+        });
+      });
+    } else if (p.bangs === 2) {
+      // 侧分侠客 (Heroic sweeping diagonal anime fringe covering forehead stylishly)
+      [-0.64, -0.44, -0.24, -0.04, 0.18, 0.42, 0.64].forEach((a, idx) => {
+        const endPhi = 1.20 + (idx > 3 ? 0.24 : 0.08 + idx * 0.03);
+        const pts = makeArcPts(a, 0.14, endPhi, 0.80, 0.74, 10, 0.30, 0.06, cy + 0.04);
+        const ws = pts.map((_, i) => (i === 10 ? 0.014 : 0.122 * (1 - Math.pow(i / 10, 1.5) * 0.62)));
+        const ts = pts.map((_, i) => (i === 10 ? 0.010 : 0.056 * (1 - (i / 10) * 0.54)));
+        parts.push(buildHairStrand(pts, ws, ts, 6));
+      });
+    } else {
+      // 凌乱碎发 (Energetic layered wispy anime shonen/shojo bangs)
+      [-0.70, -0.52, -0.34, -0.16, 0.02, 0.20, 0.38, 0.56, 0.72].forEach((a, idx) => {
+        const endPhi = 1.18 + (idx % 3) * 0.11;
+        const pts = makeArcPts(a, 0.14, endPhi, 0.81, 0.76, 9, ((idx % 2) ? 0.09 : -0.08), 0.07, cy + 0.04);
+        const ws = pts.map((_, i) => (i === 9 ? 0.012 : 0.105 * (1 - Math.pow(i / 9, 1.4) * 0.70)));
+        const ts = pts.map((_, i) => (i === 9 ? 0.010 : 0.052 * (1 - (i / 9) * 0.55)));
+        parts.push(buildHairStrand(pts, ws, ts, 6));
+      });
+    }
+
+    // 3. Seamless Cheek-Framing Side Locks (鬓发 — rooted INSIDE crown dome, curving gracefully down along cheeks!)
+    [-1, 1].forEach((s) => {
+      [0, 1].forEach((idx) => {
+        const pts = [];
+        for (let i = 0; i <= 11; i++) {
+          const t = i / 11;
+          // Root cleanly inside upper temple crown (t=0) and flare smoothly along cheek & chin!
+          const bulge = Math.sin(t * Math.PI);
+          const x = s * ((0.52 + idx * 0.06) * fw + bulge * (0.28 * fw) - t * 0.08);
+          const y = cy + 0.62 - t * (1.56 + idx * 0.18);
+          const z = (0.16 - idx * 0.20) + Math.sin(t * Math.PI * 0.85) * (0.20 - idx * 0.08);
+          pts.push([x, y, z]);
+        }
+        const ws = pts.map((_, i) => {
+          const t = i / 11;
+          if (i === 0) return 0.05;
+          if (i === 11) return 0.014;
+          return (0.11 + Math.sin(t * Math.PI) * 0.04) * (1 - Math.pow(t, 2.2) * 0.65);
+        });
+        const ts = pts.map((_, i) => {
+          const t = i / 11;
+          if (i === 0) return 0.035;
+          if (i === 11) return 0.010;
+          return 0.062 * (1 - t * 0.58);
+        });
+        parts.push(buildHairStrand(pts, ws, ts, 6));
+      });
+    });
+
+    // 4. Back Hair Styles (4 Iconic Anime 3D Silhouettes!)
+    if (p.backHair === 0) {
+      // 灵动高马尾 (High dynamic swishing ponytail)
+      for (let k = -1; k <= 1; k++) {
+        const pts = [];
+        for (let i = 0; i <= 11; i++) {
+          const t = i / 11;
+          pts.push([
+            k * (0.06 + t * 0.13),
+            cy + 0.56 + Math.sin(t * 1.9) * 0.20 - t * 1.42,
+            -0.66 - Math.sin(t * 2.2) * 0.44 - t * 0.36
+          ]);
+        }
+        const ws = pts.map((_, i) => (i === 11 ? 0.02 : (0.115 + Math.sin((i / 11) * Math.PI) * 0.125)));
+        const ts = pts.map((_, i) => (i === 11 ? 0.015 : (0.082 + Math.sin((i / 11) * Math.PI) * 0.06)));
+        parts.push(buildHairStrand(pts, ws, ts, 7));
+      }
+    } else if (p.backHair === 1) {
+      // 元气双马尾 (Twin lush bouncy anime twin-tails!)
+      [-1, 1].forEach((s) => {
+        for (let k = 0; k < 2; k++) {
+          const pts = [];
+          for (let i = 0; i <= 11; i++) {
+            const t = i / 11;
+            pts.push([
+              s * (0.62 + Math.sin(t * 2.0) * 0.36 + t * 0.30 + k * 0.08),
+              cy + 0.46 + Math.sin(t * 1.6) * 0.18 - t * 1.54,
+              -0.34 - t * 0.34 - k * 0.08
+            ]);
+          }
+          const ws = pts.map((_, i) => (i === 11 ? 0.02 : (0.10 + Math.sin((i / 11) * Math.PI) * 0.11)));
+          const ts = pts.map((_, i) => (i === 11 ? 0.015 : (0.072 + Math.sin((i / 11) * Math.PI) * 0.055)));
+          parts.push(buildHairStrand(pts, ws, ts, 7));
+        }
+      });
+    } else if (p.backHair === 2) {
+      // 盛唐长直发 (Flowing waist-length Tang silk back hair)
+      for (let k = -3; k <= 3; k++) {
+        const pts = [];
+        for (let i = 0; i <= 10; i++) {
+          const t = i / 10;
+          pts.push([
+            k * (0.18 + t * 0.055),
+            cy + 0.42 - t * 1.78,
+            -0.64 - Math.sin(t * 2.0) * 0.14 - Math.abs(k) * 0.02
+          ]);
+        }
+        const ws = pts.map((_, i) => (i === 10 ? 0.03 : 0.15 * (1 - (i / 10) * 0.24)));
+        const ts = pts.map((_, i) => (i === 10 ? 0.015 : 0.07 * (1 - (i / 10) * 0.38)));
+        parts.push(buildHairStrand(pts, ws, ts, 6));
+      }
+    } else {
+      // 侠客束发髻 (High Guofeng martial topknot bun + dynamic trailing tail)
+      const bunProf = [[0, 0.25], [0.19, 0.22], [0.25, 0.11], [0.23, 0.0], [0.13, -0.08], [0, -0.10]];
+      parts.push(buildLathe(bunProf, 18, 0, cy + 0.78, -0.18, 1.0, 1.0));
+      const pts = [];
+      for (let i = 0; i <= 9; i++) {
+        const t = i / 9;
+        pts.push([0, cy + 0.72 - t * 1.02, -0.32 - Math.sin(t * 2.2) * 0.24 - t * 0.44]);
+      }
+      parts.push(buildHairStrand(pts, pts.map((_, i) => 0.12 * (1 - (i / 9) * 0.75)), pts.map((_, i) => 0.065 * (1 - (i / 9) * 0.7)), 6));
+    }
+
+    return mergeGeos(parts);
+  }
+
+  // Build 3D Ears (Standard / Elf Pointed / Fluffy Curved Spirit Fox Ears!)
+  function buildEarsGeometry(p) {
+    const parts = [];
+    const innerParts = [];
+    const cy = 0.88, fw = p.faceWidth;
+
+    if (p.ears === 2) {
+      // 灵狐双耳 (Fluffy wide-base anime fox ears nestled naturally into the hair crown!)
+      [-1, 1].forEach((s) => {
+        const pts = [
+          [s * 0.36, cy + 0.62, 0.02],
+          [s * 0.50, cy + 0.84, 0.00],
+          [s * 0.61, cy + 1.06, -0.04],
+          [s * 0.68, cy + 1.18, -0.08]
+        ];
+        parts.push(buildHairStrand(pts, [0.23, 0.18, 0.095, 0.015], [0.11, 0.085, 0.045, 0.01], 7));
+        const inPts = [
+          [s * 0.39, cy + 0.67, 0.14],
+          [s * 0.50, cy + 0.85, 0.11],
+          [s * 0.59, cy + 1.01, 0.05]
+        ];
+        innerParts.push(buildHairStrand(inPts, [0.13, 0.09, 0.025], [0.045, 0.032, 0.012], 6));
+      });
+    } else {
+      // Side anime / graceful elf pointed ears
+      const tipX = p.ears === 1 ? 0.32 : 0.15;
+      const tipY = p.ears === 1 ? 0.08 : 0.01;
+      [-1, 1].forEach((s) => {
+        const pts = [
+          [s * (0.64 * fw), cy - 0.12, -0.05],
+          [s * (0.64 * fw + tipX * 0.55), cy - 0.10 + tipY * 0.5, -0.09],
+          [s * (0.64 * fw + tipX), cy - 0.07 + tipY, -0.15]
+        ];
+        parts.push(buildHairStrand(pts, [0.105, 0.072, 0.016], [0.052, 0.038, 0.011], 6));
+      });
+    }
+    return {
+      outer: mergeGeos(parts),
+      inner: innerParts.length ? mergeGeos(innerParts) : null
+    };
+  }
+
+  // Build 3D Stylized Guofeng Tang/Hanfu Anime Body (Chibi-Hero Proportions + Pibo Ribbons!)
+  function buildBodyMeshes() {
+    // 1. Neck & Smooth Rounded Cute Hands tucked in sleeves
+    const neck = buildLathe([[0.15, 0.24], [0.145, 0.08], [0.19, -0.04]], 18, 0, 0.04, -0.02, 1, 0.95);
+    const handL = buildLathe([[0, 0.075], [0.078, 0.035], [0.072, -0.04], [0, -0.075]], 14, -0.68, -0.74, 0.10, 1, 0.88);
+    const handR = buildLathe([[0, 0.075], [0.078, 0.035], [0.072, -0.04], [0, -0.075]], 14,  0.68, -0.74, 0.10, 1, 0.88);
+
+    // 2. Main Guofeng Robe Torso & Graceful Pleated Skirt + Flared Sleeves
+    const robe = buildLathe([
+      [0.18, 0.06], [0.45, -0.04], [0.40, -0.26], [0.33, -0.50],
+      [0.44, -0.76], [0.57, -1.12], [0.63, -1.32], [0.0, -1.32]
+    ], 26, 0, 0.0, 0, 1.0, 0.78);
+    const slvL = buildHairStrand([[-0.38, -0.08, 0.0], [-0.55, -0.38, 0.04], [-0.66, -0.70, 0.08]], [0.14, 0.18, 0.21], [0.12, 0.14, 0.15], 12);
+    const slvR = buildHairStrand([[0.38, -0.08, 0.0], [0.55, -0.38, 0.04], [0.66, -0.70, 0.08]], [0.14, 0.18, 0.21], [0.12, 0.14, 0.15], 12);
+
+    // 3. Snug Hanfu Y-Lapel Collar + Layered Inner Cream Underskirt Hem!
+    const collarL = buildHairStrand([[-0.22, 0.06, 0.23], [-0.04, -0.14, 0.34], [0.14, -0.44, 0.31]], [0.062, 0.066, 0.056], [0.025, 0.025, 0.022], 7);
+    const collarR = buildHairStrand([[0.22, 0.06, 0.23], [0.06, -0.12, 0.33], [-0.04, -0.25, 0.33]], [0.060, 0.060, 0.046], [0.024, 0.024, 0.020], 7);
+    const innerHem = buildLathe([[0.58, -1.26], [0.66, -1.42], [0.0, -1.42]], 26, 0, 0, 0, 1.0, 0.78);
+
+    // 4. Waist Sash + Flowing Front Ribbon + Smooth 10-Point Tang Silk Shoulder Pibo Ribbons (披帛)!
+    const belt = buildLathe([[0.35, -0.43], [0.37, -0.51], [0.36, -0.59]], 22, 0, 0, 0, 1.02, 0.84);
+    const sashRibbon = buildHairStrand([[0.0, -0.54, 0.30], [0.04, -0.84, 0.40], [0.09, -1.18, 0.46]], [0.095, 0.105, 0.065], [0.022, 0.022, 0.016], 7);
+    const makePibo = (s) => {
+      const pts = [];
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        pts.push([
+          s * (0.28 + Math.sin(t * Math.PI * 0.92) * 0.58 + t * 0.18),
+          -0.02 - t * 1.18 + Math.sin(t * Math.PI) * 0.10,
+          -0.08 - Math.sin(t * Math.PI * 0.85) * 0.28 - t * 0.12
+        ]);
+      }
+      const ws = pts.map((_, i) => 0.048 + Math.sin((i / 10) * Math.PI) * 0.036);
+      const ts = pts.map(() => 0.014);
+      return buildHairStrand(pts, ws, ts, 6);
+    };
+    const piboL = makePibo(-1);
+    const piboR = makePibo(1);
+
+    // 5. Ornate Round Gold Waist Lotus Seal + Chest Pendant + Sleeve Gold Trim + Hairpin
+    const jadeSeal = buildLathe([[0, 0.10], [0.10, 0.05], [0.11, 0.0], [0.10, -0.05], [0, -0.10]], 18, 0, -0.51, 0.33, 1, 0.42);
+    const chestGem = buildLathe([[0, 0.055], [0.055, 0.0], [0, -0.055]], 14, 0, -0.16, 0.31, 1, 0.45);
+    const hairPin = buildHairStrand([[-0.44, 1.56, -0.20], [0.0, 1.60, -0.20], [0.44, 1.56, -0.20]], [0.028, 0.022, 0.028], [0.028, 0.022, 0.028], 6);
+
+    // 6. Boots
+    const bootL = buildLathe([[0.125, -1.36], [0.118, -1.60], [0.145, -1.74], [0.0, -1.76]], 16, -0.20, 0, 0.04, 1, 1.25);
+    const bootR = buildLathe([[0.125, -1.36], [0.118, -1.60], [0.145, -1.74], [0.0, -1.76]], 16,  0.20, 0, 0.04, 1, 1.25);
+
+    return {
+      neck: mergeGeos([neck, handL, handR]),
+      robe: mergeGeos([robe, slvL, slvR]),
+      collar: mergeGeos([collarL, collarR, innerHem]),
+      sash: mergeGeos([belt, sashRibbon, piboL, piboR]),
+      gold: mergeGeos([jadeSeal, chestGem, hairPin]),
+      boots: mergeGeos([bootL, bootR])
+    };
+  }
+
+  // ---------- 512x512 Dynamic Anime UV Facial Feature Canvas (Golden Anime Proportions!) ----------
+  function paintAnimeFaceCanvas(canvas2d, p, blinkAmt = 0) {
+    const W = canvas2d.width, H = canvas2d.height;
+    const g = canvas2d.getContext('2d');
+    const skin = SKIN_TONES[p.skinTone] || SKIN_TONES[0];
+    const eyeCol = EYE_COLORS[p.eyeColor] || EYE_COLORS[0];
+    const hairCol = HAIR_COLORS[p.hairColor] || HAIR_COLORS[0];
+    const lipCol = LIP_COLORS[p.lipColor] || LIP_COLORS[0];
+
+    // 1. Luminous Anime Skin Base + Subtle Bang-Cast Forehead Shadow!
+    g.fillStyle = skin.hex;
+    g.fillRect(0, 0, W, H);
+
+    const fg = g.createLinearGradient(0, 0, 0, H);
+    fg.addColorStop(0, 'rgba(145, 92, 96, 0.22)');
+    fg.addColorStop(0.28, 'rgba(175, 115, 112, 0.08)');
+    fg.addColorStop(0.42, 'rgba(255, 255, 255, 0)');
+    fg.addColorStop(0.78, 'rgba(255, 255, 255, 0)');
+    fg.addColorStop(1, 'rgba(185, 120, 120, 0.16)');
+    g.fillStyle = fg; g.fillRect(0, 0, W, H);
+
+    // 2. Soft Rosy Cheek Blush + Cute Anime Specular Glints & Subtle Hatch Lines!
+    if (p.blush > 0.02) {
+      [-1, 1].forEach((s) => {
+        const bx = W * 0.5 + s * (W * 0.205);
+        const by = H * 0.675;
+        const bg = g.createRadialGradient(bx, by, 4, bx, by, 58);
+        bg.addColorStop(0, `rgba(251, 113, 133, ${(p.blush * 0.44).toFixed(3)})`);
+        bg.addColorStop(0.58, `rgba(251, 146, 160, ${(p.blush * 0.20).toFixed(3)})`);
+        bg.addColorStop(1, 'rgba(251, 113, 133, 0)');
+        g.fillStyle = bg; g.beginPath(); g.ellipse(bx, by, 60, 34, 0, 0, Math.PI * 2); g.fill();
+        if (p.blush > 0.38) {
+          g.strokeStyle = `rgba(244, 63, 94, ${(p.blush * 0.28).toFixed(2)})`;
+          g.lineWidth = 2.4; g.lineCap = 'round';
+          for (let h = -1; h <= 1; h++) {
+            g.beginPath(); g.moveTo(bx + h * 11 - 3, by + 6); g.lineTo(bx + h * 11 + 3, by - 5); g.stroke();
+          }
+          g.fillStyle = `rgba(255,255,255,${(p.blush * 0.58).toFixed(2)})`;
+          g.beginPath(); g.arc(bx + s * 14, by - 6, 3.6, 0, Math.PI * 2); g.fill();
+        }
+      });
+    }
+
+    // 3. Forehead Guofeng Mark / Beauty Mark (花钿 / 泪痣 — positioned cleanly between brows!)
+    if (p.foreheadMark === 1) {
+      // 朱砂莲花花钿
+      g.save(); g.translate(W * 0.5, H * 0.39);
+      g.fillStyle = '#e11d48';
+      g.beginPath(); g.moveTo(0, -22); g.quadraticCurveTo(10, -4, 0, 14); g.quadraticCurveTo(-10, -4, 0, -22); g.fill();
+      [-1, 1].forEach((s) => {
+        g.beginPath(); g.moveTo(s * 4, 6); g.quadraticCurveTo(s * 20, -10, s * 18, -16); g.quadraticCurveTo(s * 10, -4, s * 4, 12); g.fill();
+      });
+      g.fillStyle = '#fde047'; g.beginPath(); g.arc(0, 14, 3.8, 0, Math.PI * 2); g.fill();
+      g.restore();
+    } else if (p.foreheadMark === 2) {
+      // 鎏金星芒印
+      g.save(); g.translate(W * 0.5, H * 0.39);
+      g.fillStyle = '#f59e0b'; g.strokeStyle = '#fef08a'; g.lineWidth = 2;
+      g.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? 18 : 6, a = (i / 8) * Math.PI * 2;
+        if (i === 0) g.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      g.closePath(); g.fill(); g.stroke();
+      g.restore();
+    } else if (p.foreheadMark === 3) {
+      // 青冥剑纹
+      g.save(); g.translate(W * 0.5, H * 0.39);
+      g.fillStyle = '#0d9488'; g.strokeStyle = '#5eead4'; g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(0, -22); g.lineTo(7, 2); g.lineTo(0, 18); g.lineTo(-7, 2); g.closePath(); g.fill(); g.stroke();
+      g.restore();
+    } else if (p.foreheadMark === 4) {
+      // 眼角泪痣
+      g.fillStyle = '#3b1d28';
+      g.beginPath(); g.arc(W * 0.5 + 96, H * 0.65, 4.5, 0, Math.PI * 2); g.fill();
+    }
+
+    // 4. Big Luminous Genshin/Anime Eyes (Golden lower-center placement at H * 0.555!)
+    const eyeSpacingPx = 92 * p.eyeSpacing;
+    const eyeY = H * 0.555;
+    const eScale = p.eyeSize * 1.12;
+    [-1, 1].forEach((side) => {
+      const ex = W * 0.5 + side * eyeSpacingPx;
+      g.save();
+      g.translate(ex, eyeY);
+      g.scale(side, 1);
+      g.rotate(-p.eyeTilt * 0.42);
+      g.scale(eScale, eScale);
+
+      const styleH = [48, 37, 45, 40, 56][p.eyeStyle] || 48;
+      const styleW = [48, 54, 48, 54, 47][p.eyeStyle] || 48;
+      const outerLift = [7, 16, -9, 19, 3][p.eyeStyle] || 7;
+
+      if (blinkAmt > 0.72) {
+        g.strokeStyle = '#23161e'; g.lineWidth = 8; g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(-styleW * 0.86, 4);
+        g.quadraticCurveTo(0, 20, styleW * 0.94, 4 - outerLift * 0.4);
+        g.stroke();
+        g.restore();
+        return;
+      }
+
+      const openRatio = Math.max(0.18, 1 - blinkAmt * 0.92);
+      g.scale(1, openRatio);
+
+      // A. Sclera with top cool-lavender cast shadow
+      g.save();
+      g.beginPath();
+      g.moveTo(-styleW * 0.88, 9);
+      g.bezierCurveTo(-styleW * 0.46, -styleH * 0.94, styleW * 0.48, -styleH * 0.94 - outerLift * 0.34, styleW * 0.92, 2 - outerLift * 0.44);
+      g.bezierCurveTo(styleW * 0.50, styleH * 0.86, -styleW * 0.45, styleH * 0.86, -styleW * 0.88, 9);
+      g.closePath();
+      const scG = g.createLinearGradient(0, -styleH, 0, styleH);
+      scG.addColorStop(0, '#c8d2e6'); scG.addColorStop(0.30, '#ffffff'); scG.addColorStop(1, '#fffafc');
+      g.fillStyle = scG; g.fill();
+      g.clip();
+
+      // B. Rich Multi-Layered Gem Anime Iris!
+      const irR = Math.min(styleW, styleH) * 0.79;
+      const ix = -2, iy = 2;
+      const irG = g.createLinearGradient(ix, iy - irR, ix, iy + irR);
+      irG.addColorStop(0, eyeCol.top);
+      irG.addColorStop(0.48, eyeCol.mid);
+      irG.addColorStop(1, eyeCol.bot);
+      g.fillStyle = irG;
+      g.beginPath(); g.ellipse(ix, iy, irR * 0.92, irR * 1.05, 0, 0, Math.PI * 2); g.fill();
+
+      // Glowing lower crescent reflection inside iris
+      g.fillStyle = 'rgba(255, 255, 255, 0.54)';
+      g.beginPath(); g.ellipse(ix, iy + irR * 0.46, irR * 0.65, irR * 0.34, 0, 0, Math.PI * 2); g.fill();
+
+      // Iris deep outer rim
+      g.strokeStyle = eyeCol.top; g.lineWidth = 4.2;
+      g.beginPath(); g.ellipse(ix, iy, irR * 0.92, irR * 1.05, 0, 0, Math.PI * 2); g.stroke();
+
+      // C. Pupil Motif (4 Styles!)
+      if (p.pupilStyle === 1) {
+        g.fillStyle = '#150d16';
+        g.beginPath(); g.ellipse(ix, iy, irR * 0.18, irR * 0.72, 0, 0, Math.PI * 2); g.fill();
+      } else if (p.pupilStyle === 2) {
+        g.fillStyle = '#fff1f2';
+        for (let k = 0; k < 5; k++) {
+          const a = (k / 5) * Math.PI * 2;
+          g.beginPath(); g.ellipse(ix + Math.cos(a) * 6.5, iy + Math.sin(a) * 6.5, 6, 3.4, a, 0, Math.PI * 2); g.fill();
+        }
+        g.fillStyle = eyeCol.top; g.beginPath(); g.arc(ix, iy, 4.8, 0, Math.PI * 2); g.fill();
+      } else if (p.pupilStyle === 3) {
+        g.fillStyle = '#150d16'; g.beginPath(); g.arc(ix, iy, irR * 0.42, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#fef08a'; g.lineWidth = 3.5;
+        g.beginPath(); g.arc(ix, iy, irR * 0.64, 0, Math.PI * 2); g.stroke();
+      } else {
+        g.fillStyle = '#160f1c'; g.beginPath(); g.ellipse(ix, iy, irR * 0.40, irR * 0.46, 0, 0, Math.PI * 2); g.fill();
+        // Tiny 4-point star sparkle inside starry pupil
+        g.fillStyle = 'rgba(255,255,255,0.85)';
+        g.beginPath(); g.arc(ix + 5, iy + 8, 3.2, 0, Math.PI * 2); g.fill();
+      }
+
+      // Upper shadow cast by thick lashes onto top of iris
+      g.fillStyle = 'rgba(22, 12, 34, 0.34)';
+      g.fillRect(-styleW, -styleH, styleW * 2, styleH * 0.56);
+
+      // D. Crisp Sparkling Anime Catchlights!
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.ellipse(ix - side * irR * 0.40, iy - irR * 0.38, irR * 0.34, irR * 0.28, -0.3, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(ix + side * irR * 0.44, iy + irR * 0.36, irR * 0.15, 0, Math.PI * 2); g.fill();
+      g.restore();
+
+      // E. Lush Tapered Eyelash + Wing + Guofeng Vermilion Eye-Corner Accent (丹凤眼影)
+      if (p.eyeStyle === 3 || p.eyeStyle === 0) {
+        g.strokeStyle = p.eyeStyle === 3 ? '#e11d48' : 'rgba(244, 114, 182, 0.65)';
+        g.lineWidth = p.eyeStyle === 3 ? 7 : 5; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(styleW * 0.52, -styleH * 0.24 - outerLift * 0.3); g.lineTo(styleW * 1.14, -outerLift * 0.72); g.stroke();
+      }
+      g.strokeStyle = '#1d121a'; g.lineWidth = 10.5; g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-styleW * 0.90, 9);
+      g.bezierCurveTo(-styleW * 0.46, -styleH * 0.96, styleW * 0.48, -styleH * 0.96 - outerLift * 0.35, styleW * 1.06, -2 - outerLift * 0.56);
+      g.stroke();
+
+      // Delicate lower lash & subtle double eyelid
+      g.strokeStyle = 'rgba(45, 28, 38, 0.52)'; g.lineWidth = 3.2;
+      g.beginPath(); g.moveTo(-styleW * 0.55, styleH * 0.66); g.quadraticCurveTo(0, styleH * 0.86, styleW * 0.64, styleH * 0.52); g.stroke();
+      g.strokeStyle = 'rgba(130, 82, 78, 0.56)'; g.lineWidth = 2.6;
+      g.beginPath();
+      g.moveTo(-styleW * 0.62, -styleH * 0.76);
+      g.quadraticCurveTo(0, -styleH * 1.22 - outerLift * 0.2, styleW * 0.76, -styleH * 0.60 - outerLift * 0.35);
+      g.stroke();
+
+      g.restore();
+
+      // 5. Eyebrows (4 Styles x Height x Tilt, tinted to hairColor!)
+      g.save();
+      const bx = ex, by = eyeY - 62 * eScale - p.browY * 22;
+      g.translate(bx, by);
+      g.scale(side, 1);
+      g.rotate(-p.browTilt * 0.40);
+      g.strokeStyle = hairCol.brow;
+      g.lineCap = 'round';
+      if (p.browStyle === 1) {
+        g.lineWidth = 8.5;
+        g.beginPath(); g.moveTo(-38, 8); g.lineTo(34, -8); g.lineTo(44, -2); g.stroke();
+      } else if (p.browStyle === 2) {
+        g.lineWidth = 6.2;
+        g.beginPath(); g.moveTo(-36, 2); g.quadraticCurveTo(0, -3, 38, 4); g.stroke();
+      } else if (p.browStyle === 3) {
+        g.lineWidth = 6.5;
+        g.beginPath(); g.moveTo(-36, 6); g.quadraticCurveTo(10, -18, 40, 2); g.stroke();
+      } else {
+        g.lineWidth = 5.8;
+        g.beginPath(); g.moveTo(-36, 8); g.quadraticCurveTo(0, -11, 38, 4); g.stroke();
+      }
+      g.restore();
+    });
+
+    // 6. Delicate Anime Nose Shadow & Tip Specular (synced to 3D nose peak at H * 0.69!)
+    const ny = H * 0.688 - (p.noseTip - 1) * 9;
+    g.fillStyle = 'rgba(165, 98, 94, 0.45)';
+    g.beginPath();
+    g.moveTo(W * 0.5 - 3 * p.noseSize, ny - 6);
+    g.lineTo(W * 0.5 + 6.5 * p.noseSize, ny + 4);
+    g.lineTo(W * 0.5 - 1, ny + 7.5);
+    g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255, 255, 255, 0.58)';
+    g.beginPath(); g.ellipse(W * 0.5 - 3, ny - 1, 3.4 * p.noseSize, 2.3, -0.3, 0, Math.PI * 2); g.fill();
+
+    // 7. Expressive Anime Mouth (5 Styles x Size x Y x 5 Lip Colors — compact cute chin at H * 0.79!)
+    const my = H * 0.795 - p.mouthY * 20;
+    const ms = p.mouthSize;
+    g.save();
+    g.translate(W * 0.5, my);
+    g.scale(ms, ms);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+
+    if (p.mouthStyle === 0) {
+      g.fillStyle = lipCol.hex; g.globalAlpha = 0.58;
+      g.beginPath(); g.ellipse(0, 5, 22, 9, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = lipCol.deep; g.lineWidth = 4.8;
+      g.beginPath(); g.moveTo(-26, -3); g.quadraticCurveTo(0, 14, 26, -3); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.72)'; g.beginPath(); g.ellipse(4, 7, 7, 2.6, 0, 0, Math.PI * 2); g.fill();
+    } else if (p.mouthStyle === 1) {
+      g.fillStyle = lipCol.hex; g.globalAlpha = 0.54;
+      g.beginPath(); g.ellipse(0, 3, 16, 7, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = lipCol.deep; g.lineWidth = 4.6;
+      g.beginPath(); g.moveTo(-18, 2); g.quadraticCurveTo(0, -3, 18, 2); g.stroke();
+    } else if (p.mouthStyle === 2) {
+      g.fillStyle = lipCol.hex; g.globalAlpha = 0.48;
+      g.beginPath(); g.ellipse(0, 6, 18, 7, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = lipCol.deep; g.lineWidth = 4.6;
+      g.beginPath();
+      g.moveTo(-26, -1); g.quadraticCurveTo(-13, 12, 0, 1); g.quadraticCurveTo(13, 12, 26, -1);
+      g.stroke();
+    } else if (p.mouthStyle === 3) {
+      g.strokeStyle = lipCol.deep; g.lineWidth = 4.6;
+      g.beginPath(); g.moveTo(-22, 3); g.quadraticCurveTo(4, 7, 26, -7); g.stroke();
+    } else {
+      g.fillStyle = '#9f1239'; g.strokeStyle = '#3b101d'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(-26, -4); g.quadraticCurveTo(0, -8, 26, -4); g.quadraticCurveTo(22, 24, 0, 24); g.quadraticCurveTo(-22, 24, -26, -4); g.closePath();
+      g.fill(); g.stroke();
+      g.fillStyle = '#fb7185'; g.beginPath(); g.ellipse(0, 16, 14, 6, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff'; g.fillRect(-16, -4, 32, 6);
+    }
+    g.restore();
+  }
+
+  // ---------- WebGL Shaders (Genshin 2-Band Cel-Shading + Hair Angel-Ring + Tinted Ink Outlines) ----------
+  const VS_TOON = `
+    attribute vec3 aPos;
+    attribute vec3 aNrm;
+    attribute vec2 aUv;
+    uniform mat4 uMvp;
+    uniform mat4 uModel;
+    varying vec3 vN;
+    varying vec3 vWPos;
+    varying vec2 vUv;
+    void main() {
+      vec4 wp = uModel * vec4(aPos, 1.0);
+      vWPos = wp.xyz;
+      vN = normalize(mat3(uModel) * aNrm);
+      vUv = aUv;
+      gl_Position = uMvp * vec4(aPos, 1.0);
+    }
+  `;
+  const FS_TOON = `
+    precision mediump float;
+    varying vec3 vN;
+    varying vec3 vWPos;
+    varying vec2 vUv;
+    uniform vec3 uColor;
+    uniform vec3 uShade;
+    uniform vec3 uEyePos;
+    uniform vec3 uRimCol;
+    uniform float uMatType; // 0=outfit, 1=face(tex), 2=hair, 3=gold
+    uniform sampler2D uTex;
+    void main() {
+      vec3 N = normalize(vN);
+      vec3 V = normalize(uEyePos - vWPos);
+      vec3 L = normalize(vec3(0.45, 0.72, 0.85));
+      float ndl = dot(N, L);
+      float ndv = max(dot(N, V), 0.0);
+
+      vec3 base = (uMatType > 0.5 && uMatType < 1.5) ? texture2D(uTex, vUv).rgb : uColor;
+      vec3 col;
+      if (uMatType > 0.5 && uMatType < 1.5) {
+        // Luminous Anime Skin Ramp (keeps eyes/cheeks super bright & clean!)
+        float ramp = smoothstep(-0.32, 0.25, ndl);
+        col = mix(base * vec3(0.92, 0.80, 0.80), base, ramp);
+      } else if (uMatType > 1.5 && uMatType < 2.5) {
+        // Glossy Anime Hair + Tinted Cel Shadow + Angel-Ring Specular Band!
+        float ramp = smoothstep(-0.08, 0.24, ndl);
+        col = mix(uShade, base * 1.04, ramp);
+        float halo = exp(-pow((N.y - 0.36 - sin(vUv.x * 18.0) * 0.04) * 7.8, 2.0)) * smoothstep(0.15, 0.75, ndv);
+        col += vec3(0.98, 0.98, 1.0) * halo * 0.36;
+      } else if (uMatType > 2.5) {
+        float ramp = smoothstep(-0.1, 0.25, ndl);
+        float spec = pow(max(dot(N, normalize(L + V)), 0.0), 18.0);
+        col = mix(uShade, base * 1.15, ramp) + vec3(1.0, 0.96, 0.78) * spec * 0.55;
+      } else {
+        float ramp = smoothstep(-0.05, 0.22, ndl);
+        col = mix(uShade, base * 1.04, ramp);
+      }
+
+      // Anime Studio Rim Backlight
+      float rim = pow(1.0 - ndv, 3.2) * smoothstep(-0.2, 0.6, N.y + 0.35);
+      col += uRimCol * rim * (uMatType > 0.5 && uMatType < 1.5 ? 0.20 : 0.38);
+      gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);
+    }
+  `;
+  const VS_OUTLINE = `
+    attribute vec3 aPos;
+    attribute vec3 aNrm;
+    uniform mat4 uMvp;
+    uniform float uOutline;
+    void main() {
+      vec3 p = aPos + normalize(aNrm) * uOutline;
+      gl_Position = uMvp * vec4(p, 1.0);
+    }
+  `;
+  const FS_OUTLINE = `
+    precision mediump float;
+    uniform vec3 uOutCol;
+    void main() { gl_FragColor = vec4(uOutCol, 1.0); }
+  `;
+
+  function compileProg(gl, vsSrc, fsSrc) {
+    const mk = (type, src) => {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    };
+    const p = gl.createProgram();
+    gl.attachShader(p, mk(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  // ---------- Main Studio Controller Class ----------
+  class Anime3DStudio {
+    constructor(canvasEl, initialParams) {
+      this.canvas = canvasEl;
+      this.gl = canvasEl.getContext('webgl', { alpha: true, antialias: true, preserveDrawingBuffer: true });
+      if (!this.gl) throw new Error('WebGL unavailable');
+      this.params = Object.assign({}, PRESETS[0].params, initialParams || {});
+      this.yaw = -0.20;
+      this.pitch = 0.05;
+      this.targetYaw = -0.20;
+      this.targetPitch = 0.05;
+      this.zoomMode = 'face'; // 'face' | 'full'
+      this.camDist = 4.35;
+      this.camY = 1.00;
+      this.time = 0;
+      this.blinkTimer = 2.6;
+      this.blinkAmt = 0;
+      this.lastBlinkPainted = -1;
+      this.faceCanvas = document.createElement('canvas');
+      this.faceCanvas.width = 512; this.faceCanvas.height = 512;
+
+      this._initGL();
+      this.bodyMeshes = {};
+      const body = buildBodyMeshes();
+      for (const [k, g] of Object.entries(body)) this.bodyMeshes[k] = this._uploadGeo(g);
+      this.rebuildCharacter();
+      this._bindOrbit();
+    }
+
+    _initGL() {
+      const gl = this.gl;
+      this.progToon = compileProg(gl, VS_TOON, FS_TOON);
+      this.progOut  = compileProg(gl, VS_OUTLINE, FS_OUTLINE);
+      this.locT = {
+        aPos: gl.getAttribLocation(this.progToon, 'aPos'),
+        aNrm: gl.getAttribLocation(this.progToon, 'aNrm'),
+        aUv:  gl.getAttribLocation(this.progToon, 'aUv'),
+        uMvp: gl.getUniformLocation(this.progToon, 'uMvp'),
+        uModel: gl.getUniformLocation(this.progToon, 'uModel'),
+        uColor: gl.getUniformLocation(this.progToon, 'uColor'),
+        uShade: gl.getUniformLocation(this.progToon, 'uShade'),
+        uEyePos: gl.getUniformLocation(this.progToon, 'uEyePos'),
+        uRimCol: gl.getUniformLocation(this.progToon, 'uRimCol'),
+        uMatType: gl.getUniformLocation(this.progToon, 'uMatType'),
+        uTex: gl.getUniformLocation(this.progToon, 'uTex')
+      };
+      this.locO = {
+        aPos: gl.getAttribLocation(this.progOut, 'aPos'),
+        aNrm: gl.getAttribLocation(this.progOut, 'aNrm'),
+        uMvp: gl.getUniformLocation(this.progOut, 'uMvp'),
+        uOutline: gl.getUniformLocation(this.progOut, 'uOutline'),
+        uOutCol: gl.getUniformLocation(this.progOut, 'uOutCol')
+      };
+      this.faceTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.faceTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+
+    _uploadGeo(geo, old) {
+      const gl = this.gl;
+      if (old) { gl.deleteBuffer(old.bPos); gl.deleteBuffer(old.bNrm); gl.deleteBuffer(old.bUv); gl.deleteBuffer(old.bIdx); }
+      const mk = (t, d) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b; };
+      return {
+        bPos: mk(gl.ARRAY_BUFFER, geo.pos),
+        bNrm: mk(gl.ARRAY_BUFFER, geo.nrm),
+        bUv:  mk(gl.ARRAY_BUFFER, geo.uv),
+        bIdx: mk(gl.ELEMENT_ARRAY_BUFFER, geo.idx),
+        count: geo.idx.length
+      };
+    }
+
+    _bindOrbit() {
+      let dragging = false, lx = 0, ly = 0;
+      this.canvas.addEventListener('pointerdown', (e) => {
+        dragging = true; lx = e.clientX; ly = e.clientY;
+        try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      this.canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        this.targetYaw += (e.clientX - lx) * 0.011;
+        this.targetPitch = Math.max(-0.42, Math.min(0.45, this.targetPitch + (e.clientY - ly) * 0.008));
+        lx = e.clientX; ly = e.clientY;
+      });
+      const stop = () => { dragging = false; };
+      this.canvas.addEventListener('pointerup', stop);
+      this.canvas.addEventListener('pointercancel', stop);
+    }
+
+    setZoom(mode) { this.zoomMode = mode; }
+
+    updateFaceTexture(blink = 0) {
+      const gl = this.gl;
+      paintAnimeFaceCanvas(this.faceCanvas, this.params, blink);
+      gl.bindTexture(gl.TEXTURE_2D, this.faceTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.faceCanvas);
+      this.lastBlinkPainted = blink;
+    }
+
+    rebuildCharacter(meshDirty = true) {
+      if (meshDirty) {
+        this.headBuf = this._uploadGeo(buildAnimeHeadGeometry(this.params), this.headBuf);
+        this.hairBuf = this._uploadGeo(buildHairGeometry(this.params), this.hairBuf);
+        const ears = buildEarsGeometry(this.params);
+        this.earOuterBuf = this._uploadGeo(ears.outer, this.earOuterBuf);
+        this.earInnerBuf = ears.inner ? this._uploadGeo(ears.inner, this.earInnerBuf) : null;
+      }
+      this.updateFaceTexture(0);
+    }
+
+    _drawMesh(buf, mvp, model, color, shade, matType, eyePos, rimCol, outline = 0.016, outCol = [0.16, 0.11, 0.16]) {
+      if (!buf) return;
+      const gl = this.gl;
+
+      // Pass 1: Inverted-Hull Ink Outline
+      if (outline > 0) {
+        gl.useProgram(this.progOut);
+        gl.cullFace(gl.FRONT);
+        gl.uniformMatrix4fv(this.locO.uMvp, false, mvp);
+        gl.uniform1f(this.locO.uOutline, outline);
+        gl.uniform3fv(this.locO.uOutCol, outCol);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf.bPos); gl.enableVertexAttribArray(this.locO.aPos); gl.vertexAttribPointer(this.locO.aPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf.bNrm); gl.enableVertexAttribArray(this.locO.aNrm); gl.vertexAttribPointer(this.locO.aNrm, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.bIdx);
+        gl.drawElements(gl.TRIANGLES, buf.count, gl.UNSIGNED_SHORT, 0);
+      }
+
+      // Pass 2: Genshin-Style Cel Shading
+      gl.useProgram(this.progToon);
+      gl.cullFace(gl.BACK);
+      gl.uniformMatrix4fv(this.locT.uMvp, false, mvp);
+      gl.uniformMatrix4fv(this.locT.uModel, false, model);
+      gl.uniform3fv(this.locT.uColor, color);
+      gl.uniform3fv(this.locT.uShade, shade);
+      gl.uniform3fv(this.locT.uEyePos, eyePos);
+      gl.uniform3fv(this.locT.uRimCol, rimCol);
+      gl.uniform1f(this.locT.uMatType, matType);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.faceTex);
+      gl.uniform1i(this.locT.uTex, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf.bPos); gl.enableVertexAttribArray(this.locT.aPos); gl.vertexAttribPointer(this.locT.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf.bNrm); gl.enableVertexAttribArray(this.locT.aNrm); gl.vertexAttribPointer(this.locT.aNrm, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf.bUv);  gl.enableVertexAttribArray(this.locT.aUv);  gl.vertexAttribPointer(this.locT.aUv, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.bIdx);
+      gl.drawElements(gl.TRIANGLES, buf.count, gl.UNSIGNED_SHORT, 0);
+    }
+
+    renderFrame(dt = 0.016, overrideCam = null) {
+      const gl = this.gl;
+      this.time += dt;
+
+      if (!overrideCam) {
+        this.blinkTimer -= dt;
+        if (this.blinkTimer <= 0) {
+          this.blinkAmt = Math.sin(Math.min(1, (-this.blinkTimer) / 0.16) * Math.PI);
+          if (-this.blinkTimer >= 0.16) { this.blinkAmt = 0; this.blinkTimer = 2.8 + Math.random() * 2.2; }
+        }
+        if (Math.abs(this.blinkAmt - this.lastBlinkPainted) > 0.12 || (this.blinkAmt === 0 && this.lastBlinkPainted > 0)) {
+          this.updateFaceTexture(this.blinkAmt);
+        }
+      } else if (this.lastBlinkPainted > 0.01) {
+        this.updateFaceTexture(0);
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const cw = overrideCam ? overrideCam.w : Math.max(120, Math.round(this.canvas.clientWidth * dpr));
+      const ch = overrideCam ? overrideCam.h : Math.max(120, Math.round(this.canvas.clientHeight * dpr));
+      if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
+
+      gl.viewport(0, 0, cw, ch);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+
+      const wantDist = overrideCam ? overrideCam.dist : (this.zoomMode === 'face' ? 4.35 : 6.65);
+      const wantY    = overrideCam ? overrideCam.cy   : (this.zoomMode === 'face' ? 1.00 : 0.16);
+      if (overrideCam) { this.camDist = wantDist; this.camY = wantY; }
+      else {
+        this.camDist += (wantDist - this.camDist) * Math.min(1, dt * 8);
+        this.camY    += (wantY - this.camY) * Math.min(1, dt * 8);
+        this.yaw     += (this.targetYaw - this.yaw) * Math.min(1, dt * 10);
+        this.pitch   += (this.targetPitch - this.pitch) * Math.min(1, dt * 10);
+      }
+
+      const yaw = overrideCam ? overrideCam.yaw : this.yaw;
+      const pitch = overrideCam ? overrideCam.pitch : this.pitch;
+      const eyePos = [0, this.camY + Math.sin(pitch) * 0.45, this.camDist];
+      const proj = m4Perspective(0.58, cw / ch, 0.1, 30);
+      const view = m4LookAt(eyePos, [0, this.camY, 0], [0, 1, 0]);
+      const vp = m4Mul(proj, view);
+
+      const breathe = overrideCam ? 0 : Math.sin(this.time * 2.4) * 0.022;
+      const headTilt = overrideCam ? 0 : Math.sin(this.time * 1.4) * 0.028;
+      const baseModel = m4Mul(m4Translate(0, breathe, 0), m4Mul(m4RotateY(yaw), m4RotateX(pitch)));
+      const headModel = m4Mul(baseModel, m4RotateZ(headTilt));
+      const mvpBody = m4Mul(vp, baseModel);
+      const mvpHead = m4Mul(vp, headModel);
+
+      const skin = SKIN_TONES[this.params.skinTone] || SKIN_TONES[0];
+      const hair = HAIR_COLORS[this.params.hairColor] || HAIR_COLORS[0];
+      const outf = OUTFIT_THEMES[this.params.outfitColor] || OUTFIT_THEMES[0];
+      const rimCol = [0.99, 0.90, 0.65];
+
+      // Body
+      this._drawMesh(this.bodyMeshes.neck,   mvpBody, baseModel, skin.base, skin.shade, 0, eyePos, rimCol, 0.013, [0.28, 0.18, 0.20]);
+      this._drawMesh(this.bodyMeshes.robe,   mvpBody, baseModel, outf.main, outf.main.map(v => v * 0.65), 0, eyePos, rimCol, 0.020);
+      this._drawMesh(this.bodyMeshes.collar, mvpBody, baseModel, outf.sub,  outf.sub.map(v => v * 0.80), 0, eyePos, rimCol, 0.013, [0.24, 0.20, 0.24]);
+      this._drawMesh(this.bodyMeshes.sash,   mvpBody, baseModel, outf.sash, outf.sash.map(v => v * 0.65), 0, eyePos, rimCol, 0.014);
+      this._drawMesh(this.bodyMeshes.gold,   mvpBody, baseModel, outf.trim, outf.trim.map(v => v * 0.66), 3, eyePos, rimCol, 0.011);
+      this._drawMesh(this.bodyMeshes.boots,  mvpBody, baseModel, [0.16, 0.14, 0.18], [0.08, 0.07, 0.10], 0, eyePos, rimCol, 0.016);
+
+      // Head + Sculpted 3D Ears + Multi-Strand Hair with Hair-Tinted Outlines!
+      this._drawMesh(this.headBuf,     mvpHead, headModel, skin.base, skin.shade, 1, eyePos, rimCol, 0.018, [0.28, 0.17, 0.19]);
+      this._drawMesh(this.earOuterBuf, mvpHead, headModel, this.params.ears === 2 ? hair.rgb : skin.base, this.params.ears === 2 ? hair.shade : skin.shade, this.params.ears === 2 ? 2 : 0, eyePos, rimCol, 0.015, this.params.ears === 2 ? hair.out : [0.28, 0.17, 0.19]);
+      if (this.earInnerBuf) {
+        this._drawMesh(this.earInnerBuf, mvpHead, headModel, [0.98, 0.72, 0.76], [0.86, 0.56, 0.62], 0, eyePos, rimCol, 0.0);
+      }
+      this._drawMesh(this.hairBuf, mvpHead, headModel, hair.rgb, hair.shade, 2, eyePos, rimCol, 0.019, hair.out);
+    }
+
+    // Bake Custom 3D Anime Character into Transparent High-Res Action & Portrait Sprites for In-Game Use!
+    bakeSprites() {
+      const prevW = this.canvas.width, prevH = this.canvas.height;
+      const prevDist = this.camDist, prevY = this.camY;
+      // 1. 3/4 Action Pose facing RIGHT for live side-scrolling gameplay!
+      this.renderFrame(0, { w: 256, h: 256, yaw: 0.42, pitch: 0.05, dist: 6.25, cy: 0.14 });
+      const actionDataUrl = this.canvas.toDataURL('image/png');
+      // 2. Front Closeup Portrait for HUD medallion & title card!
+      this.renderFrame(0, { w: 192, h: 192, yaw: -0.14, pitch: 0.04, dist: 4.05, cy: 0.98 });
+      const portraitDataUrl = this.canvas.toDataURL('image/png');
+      this.canvas.width = prevW; this.canvas.height = prevH;
+      this.camDist = prevDist; this.camY = prevY;
+      return { actionDataUrl, portraitDataUrl };
+    }
+  }
+
+  global.ANIME3D = {
+    Anime3DStudio,
+    SKIN_TONES, EYE_COLORS, HAIR_COLORS, LIP_COLORS, OUTFIT_THEMES, PRESETS
+  };
+})(window);
+
+</script>
 <script>
 (() => {
   const INLINE_BUNDLES = null;
@@ -523,7 +1980,7 @@
   ];
 
   const STORAGE_KEY = 'lanternbound_v2_save';
-  let saveData = { unlockedSkins: ['cinnabar'], equippedSkin: 'cinnabar', hero: 'fox', cleared: [], bestTimes: {} };
+  let saveData = { unlockedSkins: ['cinnabar'], equippedSkin: 'cinnabar', hero: 'fox', cleared: [], bestTimes: {}, anime3d: null };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
@@ -531,6 +1988,7 @@
       saveData = { ...saveData, ...p, unlockedSkins: Array.isArray(p.unlockedSkins) ? p.unlockedSkins : ['cinnabar'], cleared: Array.isArray(p.cleared) ? p.cleared : [] };
     }
   } catch {}
+  let customHeroPortraitUrl = '';
   function persistSave() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {}
     btnChapters.textContent = `${curChap().short}·选卷`;
@@ -971,11 +2429,14 @@
   function syncPortraitDeck() {
     const ch = curChap(), h = getHero();
     const img = document.getElementById('pHeroImg');
-    if (img && RAW_ASSETS?.[h.sprite]?.dataUrl) img.src = RAW_ASSETS[h.sprite].dataUrl;
+    if (img) {
+      if (customHeroPortraitUrl) img.src = customHeroPortraitUrl;
+      else if (RAW_ASSETS?.[h.sprite]?.dataUrl) img.src = RAW_ASSETS[h.sprite].dataUrl;
+    }
     const t = document.getElementById('pChapTitle');
     if (t) t.textContent = `${ch.short} · ${ch.name}（Boss：${ch.bossName}）`;
     const hi = document.getElementById('pHeroInfo');
-    if (hi) hi.textContent = `${h.name} · ${h.trait} · 飘带：${getSkin().name}`;
+    if (hi) hi.textContent = `${h.name}（3D定制） · ${h.trait} · 飘带：${getSkin().name}`;
     const cd = document.getElementById('pChapDesc');
     if (cd) cd.textContent = ch.sub;
     document.querySelectorAll('#pChapPills .p-chap-btn').forEach((b, i) => b.classList.toggle('active', i === chapterIdx));
@@ -1676,11 +3137,18 @@
     }
 
     drawTaperedSilkRibbon(player.titleRibbon, 14, 21, true);
-    const h = getHero(), hIm = IMG[h.sprite] || IMG.heroFox;
-    if (hIm) {
-      ctx.save(); ctx.translate(724, 385 + Math.sin(time * 2.2) * 2); ctx.scale(-1, 1);
-      ctx.drawImage(hIm, -h.w * 0.7, h.oy * 1.38, h.w * 1.4, h.h * 1.4);
+    const h = getHero();
+    if (IMG.customHeroAction && IMG.customHeroAction.complete) {
+      ctx.save(); ctx.translate(722, 385 + Math.sin(time * 2.2) * 2.5); ctx.scale(-1, 1);
+      ctx.drawImage(IMG.customHeroAction, -64, -100, 128, 128);
       ctx.restore();
+    } else {
+      const hIm = IMG[h.sprite] || IMG.heroFox;
+      if (hIm) {
+        ctx.save(); ctx.translate(724, 385 + Math.sin(time * 2.2) * 2); ctx.scale(-1, 1);
+        ctx.drawImage(hIm, -h.w * 0.7, h.oy * 1.38, h.w * 1.4, h.h * 1.4);
+        ctx.restore();
+      }
     }
     drawWeatherMotes();
 
@@ -2222,8 +3690,12 @@
     else ctx.rotate(player.facing * pitch);
     ctx.scale(player.facing * player.squashX, player.squashY);
 
-    const h = getHero(), hIm = IMG[h.sprite] || IMG.heroFox;
-    if (hIm) ctx.drawImage(hIm, -h.w / 2, h.oy, h.w, h.h);
+    if (IMG.customHeroAction && IMG.customHeroAction.complete) {
+      ctx.drawImage(IMG.customHeroAction, -44, -58, 88, 88);
+    } else {
+      const h = getHero(), hIm = IMG[h.sprite] || IMG.heroFox;
+      if (hIm) ctx.drawImage(hIm, -h.w / 2, h.oy, h.w, h.h);
+    }
     ctx.restore();
 
     const lx = player.x + player.facing * 38, ly = player.y - 4 + Math.sin(time * 6) * 2.5;
@@ -2368,12 +3840,23 @@
   function drawTidepostHud() {
     const ch = curChap();
     ctx.save();
-    // 1. Top-Left Medallion + Hearts + Spirit Bars + Currency
+    // 1. Top-Left Medallion (Live Custom 3D Anime Portrait!) + Hearts + Spirit Bars + Currency
     const mx = 36, my = 38;
-    ctx.fillStyle = '#1e6e78'; ctx.strokeStyle = '#e5b961'; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.arc(mx, my, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fef3c7'; ctx.textAlign = 'center'; ctx.font = 'bold 16px serif';
-    ctx.fillText(getHero().name[2] || '渡', mx, my + 6);
+    ctx.save();
+    ctx.fillStyle = '#163f47';
+    ctx.beginPath(); ctx.arc(mx, my, 21, 0, Math.PI * 2); ctx.fill();
+    if (IMG.customHeroPortrait && IMG.customHeroPortrait.complete) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(mx, my, 19.5, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(IMG.customHeroPortrait, mx - 23, my - 21, 46, 46);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#fef3c7'; ctx.textAlign = 'center'; ctx.font = 'bold 16px serif';
+      ctx.fillText(getHero().name[2] || '渡', mx, my + 6);
+    }
+    ctx.strokeStyle = '#e5b961'; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.arc(mx, my, 21, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
 
     for (let i = 0; i < player.maxHp; i++) {
       const hx = 72 + i * 22, hy = 27;
@@ -2655,7 +4138,7 @@
     if (k === 'w' || k === 'arrowup' || e.code === 'Space') keys.jumpHeld = false;
   });
 
-  document.addEventListener('touchmove', (e) => { if (!e.target.closest('.modal-card')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', (e) => { if (!e.target.closest('.modal-card, .c3d-body, .c3d-stage, input[type="range"]')) e.preventDefault(); }, { passive: false });
   window.addEventListener('touchstart', () => ensureAudio(), { once: true, passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
@@ -2678,7 +4161,329 @@
   document.getElementById('btnChapStart').onclick = () => resetRun(false);
   document.getElementById('btnChapBoss').onclick = () => resetRun(true);
 
-  document.getElementById('btnWardrobe').onclick = () => { renderWardrobeModal(); document.getElementById('wardrobeOverlay').classList.add('open'); };
+  // =========================================================================
+  // START-OF-GAME 3D ANIME CHARACTER CREATOR CONTROLLER (Every Facial Feature!)
+  // =========================================================================
+  let studio3d = null;
+  let creatorOpen = false;
+  let creatorTab = 'preset';
+  let creatorRafId = 0;
+  let creatorLastTs = 0;
+  let creatorPausedGame = false;
+  const creatorOverlay = document.getElementById('creatorOverlay');
+
+  const FACE_MARK_NAMES = ['无花钿', '朱砂莲花', '鎏金星芒', '青冥剑纹', '眼角泪痣'];
+  const EAR_NAMES       = ['动漫耳', '精灵尖耳', '灵狐双耳'];
+  const EYE_STYLE_NAMES = ['星眸圆眼', '英气丹凤', '温柔垂眼', '灵狐媚眼', '元气大眼'];
+  const PUPIL_NAMES     = ['星空瞳', '妖狐竖瞳', '樱花瞳', '日轮金瞳'];
+  const BROW_NAMES      = ['柳叶弯眉', '英气剑眉', '温柔平眉', '傲娇挑眉'];
+  const MOUTH_NAMES     = ['甜甜微笑', '傲娇抿嘴', '灵动猫嘴', '飒爽轻笑', '元气张嘴'];
+  const BANGS_NAMES     = ['齐刘海', '八字龙须', '侧分侠客', '凌乱碎发'];
+  const BACKHAIR_NAMES  = ['高马尾', '元气双马尾', '盛唐长直', '侠客发髻'];
+
+  function ensureStudio3D() {
+    if (studio3d || !window.ANIME3D) return studio3d;
+    try {
+      const c = document.getElementById('anime3dCanvas');
+      const initP = saveData.anime3d || window.ANIME3D.PRESETS[0].params;
+      studio3d = new window.ANIME3D.Anime3DStudio(c, initP);
+    } catch (e) {
+      console.warn('3D Studio init fallback:', e);
+    }
+    return studio3d;
+  }
+
+  function decodeImgUrl(url) {
+    return new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = url;
+    });
+  }
+
+  async function bakeCustom3DHero() {
+    const st = ensureStudio3D();
+    if (!st) return false;
+    saveData.anime3d = { ...st.params };
+    if (st.params.presetId && HEROES.some(h => h.id === st.params.presetId)) {
+      saveData.hero = st.params.presetId;
+    }
+    persistSave();
+    const { actionDataUrl, portraitDataUrl } = st.bakeSprites();
+    customHeroPortraitUrl = portraitDataUrl;
+    const [actIm, porIm] = await Promise.all([decodeImgUrl(actionDataUrl), decodeImgUrl(portraitDataUrl)]);
+    if (actIm) IMG.customHeroAction = actIm;
+    if (porIm) IMG.customHeroPortrait = porIm;
+    syncPortraitDeck();
+    return true;
+  }
+
+  function syncCreatorHeader() {
+    if (!studio3d || !window.ANIME3D) return;
+    const preset = window.ANIME3D.PRESETS.find(x => x.id === studio3d.params.presetId) || window.ANIME3D.PRESETS[0];
+    const nm = document.getElementById('c3dHeroName');
+    const tr = document.getElementById('c3dHeroTrait');
+    if (nm) nm.textContent = `${preset.name} · 定制 3D 动漫主角`;
+    if (tr) tr.textContent = `${preset.trait} · 五官实时 3D 塑形`;
+    const btnC = document.getElementById('c3dBtnConfirm');
+    if (btnC) btnC.textContent = (state === 'playing' || state === 'boss' || creatorPausedGame) ? '✦ 保存 3D 形象并返回战斗' : '✦ 确认 3D 形象 · 启程闯关 →';
+  }
+
+  function setCreatorParam(key, val, meshDirty = false) {
+    if (!studio3d) return;
+    studio3d.params[key] = val;
+    studio3d.rebuildCharacter(meshDirty);
+    if (key === 'noseHeight' || key === 'noseTip' || key === 'noseSize') {
+      if (Math.abs(studio3d.targetYaw) < 0.28) studio3d.targetYaw = 0.48;
+      studio3d.setZoom('face');
+      syncCamButtons();
+    }
+  }
+
+  function syncCamButtons() {
+    if (!studio3d) return;
+    document.getElementById('c3dZoomFace').classList.toggle('active', studio3d.zoomMode === 'face');
+    document.getElementById('c3dZoomFull').classList.toggle('active', studio3d.zoomMode === 'full');
+  }
+
+  function renderCreatorControls() {
+    const body = document.getElementById('c3dBody');
+    if (!body || !studio3d || !window.ANIME3D) return;
+    const p = studio3d.params;
+    const A = window.ANIME3D;
+    body.innerHTML = '';
+
+    const addSec = (title, hint = '') => {
+      const sec = document.createElement('div');
+      sec.className = 'c3d-sec';
+      sec.innerHTML = `<div class="c3d-sec-title"><span>${title}</span>${hint ? `<span style="font-size:10px;color:#99f6e4;font-weight:700;">${hint}</span>` : ''}</div>`;
+      body.appendChild(sec);
+      return sec;
+    };
+    const addChips = (sec, key, names, meshDirty = false) => {
+      const row = document.createElement('div'); row.className = 'c3d-chips';
+      names.forEach((lbl, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'c3d-chip' + (p[key] === idx ? ' active' : '');
+        b.textContent = lbl;
+        b.onclick = () => { setCreatorParam(key, idx, meshDirty); sfx.chime(idx % 3); renderCreatorControls(); };
+        row.appendChild(b);
+      });
+      sec.appendChild(row);
+    };
+    const addSwatches = (sec, key, list, meshDirty = false) => {
+      const row = document.createElement('div'); row.className = 'c3d-swatches';
+      list.forEach((item, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.title = item.name;
+        b.className = 'c3d-swatch' + (p[key] === idx ? ' active' : '');
+        b.style.background = item.hex;
+        b.onclick = () => { setCreatorParam(key, idx, meshDirty); sfx.coin(); renderCreatorControls(); };
+        row.appendChild(b);
+      });
+      sec.appendChild(row);
+    };
+    const addSlider = (sec, label, key, min, max, step, meshDirty = false) => {
+      const row = document.createElement('div'); row.className = 'c3d-slider-row';
+      const valNow = Number(p[key]);
+      const pct = Math.round(((valNow - min) / (max - min)) * 100);
+      row.innerHTML = `<span class="c3d-slider-lbl">${label}</span><input class="c3d-range" type="range" min="${min}" max="${max}" step="${step}" value="${valNow}" /><span class="c3d-slider-val">${pct}</span>`;
+      const inp = row.querySelector('input');
+      const vEl = row.querySelector('.c3d-slider-val');
+      inp.addEventListener('input', () => {
+        const v = parseFloat(inp.value);
+        vEl.textContent = String(Math.round(((v - min) / (max - min)) * 100));
+        setCreatorParam(key, v, meshDirty);
+      });
+      sec.appendChild(row);
+    };
+
+    if (creatorTab === 'preset') {
+      const s1 = addSec('选择 3D 动漫初始主角', '自带专属天赋 · 随时细调五官');
+      const grid = document.createElement('div'); grid.className = 'c3d-presets';
+      A.PRESETS.forEach((pr, idx) => {
+        const card = document.createElement('div');
+        card.className = 'c3d-preset' + (p.presetId === pr.id ? ' active' : '');
+        card.innerHTML = `<div class="c3d-preset-seal">${pr.badge}</div>
+          <div style="font-size:12px;font-weight:900;color:#fef3c7;">${pr.name}</div>
+          <div style="font-size:9.5px;color:#99f6e4;line-height:1.25;">${pr.trait}</div>`;
+        card.onclick = () => {
+          studio3d.params = Object.assign({}, pr.params);
+          studio3d.rebuildCharacter(true);
+          studio3d.targetYaw = idx === 1 ? -0.24 : 0.16;
+          sfx.chime(idx);
+          syncCreatorHeader();
+          renderCreatorControls();
+        };
+        grid.appendChild(card);
+      });
+      s1.appendChild(grid);
+
+      const s2 = addSec('国风百灯飘带外观', '实战炫光拖尾');
+      const sr = document.createElement('div'); sr.className = 'skin-row';
+      for (const sk of SKINS) {
+        const unlocked = saveData.unlockedSkins.includes(sk.id);
+        const active = saveData.equippedSkin === sk.id;
+        const el = document.createElement('div');
+        el.className = 's-item' + (active ? ' active' : '');
+        el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11.5px;font-weight:800;color:${unlocked ? '#fef3c7' : '#64748b'};">${sk.name}</span>
+            <span style="font-size:9.5px;font-weight:800;color:${unlocked ? sk.rarityColor : '#64748b'};">${active ? '✦穿戴' : (unlocked ? sk.rarity : 'Boss掉落')}</span>
+          </div>
+          <div class="s-bar" style="background:linear-gradient(90deg,${unlocked ? sk.ribbonA : '#334155'},${unlocked ? sk.ribbonB : '#1e293b'});"></div>`;
+        el.onclick = () => {
+          if (!unlocked) return showToast('击败任意章尾 Boss 拆开火漆信笺即可解锁！');
+          saveData.equippedSkin = sk.id; persistSave(); sfx.chime(2); renderCreatorControls();
+        };
+        sr.appendChild(el);
+      }
+      s2.appendChild(sr);
+    } else if (creatorTab === 'face') {
+      const s1 = addSec('脸型轮廓（3D 实时骨骼变形）');
+      addSlider(s1, '脸部宽度', 'faceWidth', 0.86, 1.14, 0.01, true);
+      addSlider(s1, '下巴尖度', 'chinSharp', 0.78, 1.24, 0.01, true);
+      addSlider(s1, '脸颊圆润', 'cheekFull', 0.78, 1.26, 0.01, true);
+      const s2 = addSec('动漫肤色与腮红');
+      addSwatches(s2, 'skinTone', A.SKIN_TONES, false);
+      addSlider(s2, '桃粉腮红', 'blush', 0.0, 1.0, 0.02, false);
+      const s3 = addSec('额间花钿 / 泪痣');
+      addChips(s3, 'foreheadMark', FACE_MARK_NAMES, false);
+      const s4 = addSec('3D 耳型（支持精灵耳 / 灵狐双耳）');
+      addChips(s4, 'ears', EAR_NAMES, true);
+    } else if (creatorTab === 'eyes') {
+      const s1 = addSec('动漫眼型与瞳孔');
+      addChips(s1, 'eyeStyle', EYE_STYLE_NAMES, false);
+      addSlider(s1, '眼睛大小', 'eyeSize', 0.82, 1.24, 0.01, false);
+      addSlider(s1, '双眼间距', 'eyeSpacing', 0.86, 1.16, 0.01, false);
+      addSlider(s1, '眼角上扬', 'eyeTilt', -0.25, 0.35, 0.02, false);
+      const s2 = addSec('星辉瞳孔纹样与宝石瞳色');
+      addChips(s2, 'pupilStyle', PUPIL_NAMES, false);
+      addSwatches(s2, 'eyeColor', A.EYE_COLORS, false);
+      const s3 = addSec('眉形精调');
+      addChips(s3, 'browStyle', BROW_NAMES, false);
+      addSlider(s3, '眉毛高低', 'browY', -0.35, 0.35, 0.02, false);
+      addSlider(s3, '眉尾倾斜', 'browTilt', -0.35, 0.35, 0.02, false);
+    } else if (creatorTab === 'nose') {
+      const s1 = addSec('立体 3D 鼻梁精雕', '可点「侧颜看鼻」观察');
+      addSlider(s1, '鼻梁高度', 'noseHeight', 0.55, 1.55, 0.02, true);
+      addSlider(s1, '鼻尖翘度', 'noseTip', 0.65, 1.55, 0.02, true);
+      addSlider(s1, '鼻翼大小', 'noseSize', 0.72, 1.32, 0.02, true);
+      const s2 = addSec('动漫唇形与唇色');
+      addChips(s2, 'mouthStyle', MOUTH_NAMES, false);
+      addSlider(s2, '嘴唇大小', 'mouthSize', 0.76, 1.28, 0.02, true);
+      addSlider(s2, '唇位高低', 'mouthY', -0.35, 0.35, 0.02, true);
+      addSwatches(s2, 'lipColor', A.LIP_COLORS, false);
+    } else if (creatorTab === 'hair') {
+      const s1 = addSec('前刘海（3D 多层发束）');
+      addChips(s1, 'bangs', BANGS_NAMES, true);
+      const s2 = addSec('后发造型（拖曳旋转可看背面）');
+      addChips(s2, 'backHair', BACKHAIR_NAMES, true);
+      const s3 = addSec('发色（带二次元天使光环）');
+      addSwatches(s3, 'hairColor', A.HAIR_COLORS, false);
+      const s4 = addSec('国风仙侠服饰配色');
+      addSwatches(s4, 'outfitColor', A.OUTFIT_THEMES, false);
+    }
+    syncCreatorHeader();
+    syncCamButtons();
+  }
+
+  function creatorLoop(ts) {
+    if (!creatorOpen || !studio3d) return;
+    const dt = creatorLastTs ? Math.min(0.05, (ts - creatorLastTs) / 1000) : 0.016;
+    creatorLastTs = ts;
+    studio3d.renderFrame(dt);
+    creatorRafId = requestAnimationFrame(creatorLoop);
+  }
+
+  function openCreator() {
+    document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open'));
+    if (state === 'playing' || state === 'boss') {
+      stateBeforePause = state; state = 'paused'; creatorPausedGame = true;
+    } else {
+      creatorPausedGame = false;
+    }
+    creatorOpen = true;
+    creatorOverlay.classList.add('open');
+    const st = ensureStudio3D();
+    if (st) {
+      st.setZoom(creatorTab === 'hair' || creatorTab === 'preset' ? 'full' : 'face');
+      renderCreatorControls();
+      creatorLastTs = 0;
+      cancelAnimationFrame(creatorRafId);
+      creatorRafId = requestAnimationFrame(creatorLoop);
+    }
+  }
+
+  function closeCreator(resumeOnly = true) {
+    creatorOpen = false;
+    cancelAnimationFrame(creatorRafId);
+    creatorOverlay.classList.remove('open');
+    if (resumeOnly && creatorPausedGame) {
+      state = stateBeforePause;
+      creatorPausedGame = false;
+    }
+  }
+
+  async function confirm3DHero(startRunIfTitle = true) {
+    await bakeCustom3DHero();
+    sfx.chime(2);
+    const wasPaused = creatorPausedGame;
+    closeCreator(true);
+    showToast(`✦ 3D 形象【${getHero().name}】已生效！`);
+    if (startRunIfTitle && !wasPaused && state === 'title') {
+      resetRun(false);
+    }
+  }
+
+  function randomize3DHero() {
+    if (!studio3d || !window.ANIME3D) return;
+    const A = window.ANIME3D;
+    const ri = (n) => Math.floor(Math.random() * n);
+    const rf = (a, b) => +(a + Math.random() * (b - a)).toFixed(2);
+    const pr = A.PRESETS[ri(A.PRESETS.length)];
+    studio3d.params = {
+      presetId: pr.id,
+      skinTone: ri(A.SKIN_TONES.length),
+      faceWidth: rf(0.92, 1.08), chinSharp: rf(0.88, 1.16), cheekFull: rf(0.88, 1.14), blush: rf(0.15, 0.85),
+      foreheadMark: ri(FACE_MARK_NAMES.length), ears: ri(EAR_NAMES.length),
+      eyeStyle: ri(EYE_STYLE_NAMES.length), eyeSize: rf(0.92, 1.16), eyeSpacing: rf(0.92, 1.08), eyeTilt: rf(-0.14, 0.24),
+      pupilStyle: ri(PUPIL_NAMES.length), eyeColor: ri(A.EYE_COLORS.length),
+      browStyle: ri(BROW_NAMES.length), browY: rf(-0.18, 0.18), browTilt: rf(-0.2, 0.22),
+      noseHeight: rf(0.8, 1.32), noseTip: rf(0.85, 1.32), noseSize: rf(0.85, 1.15),
+      mouthStyle: ri(MOUTH_NAMES.length), mouthSize: rf(0.9, 1.14), mouthY: rf(-0.14, 0.14), lipColor: ri(A.LIP_COLORS.length),
+      bangs: ri(BANGS_NAMES.length), backHair: ri(BACKHAIR_NAMES.length),
+      hairColor: ri(A.HAIR_COLORS.length), outfitColor: ri(A.OUTFIT_THEMES.length)
+    };
+    studio3d.rebuildCharacter(true);
+    sfx.chime(1);
+    renderCreatorControls();
+  }
+
+  document.getElementById('c3dTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('.c3d-tab');
+    if (!b) return;
+    creatorTab = b.dataset.tab;
+    document.querySelectorAll('#c3dTabs .c3d-tab').forEach(t => t.classList.toggle('active', t === b));
+    if (studio3d) {
+      if (creatorTab === 'hair' || creatorTab === 'preset') studio3d.setZoom('full');
+      else studio3d.setZoom('face');
+      if (creatorTab === 'nose') studio3d.targetYaw = 0.56;
+      else if (creatorTab === 'eyes' || creatorTab === 'face') studio3d.targetYaw = 0.12;
+      syncCamButtons();
+    }
+    renderCreatorControls();
+  });
+  document.getElementById('c3dZoomFace').onclick = () => { if (studio3d) { studio3d.setZoom('face'); syncCamButtons(); } };
+  document.getElementById('c3dZoomFull').onclick = () => { if (studio3d) { studio3d.setZoom('full'); syncCamButtons(); } };
+  document.getElementById('c3dViewFront').onclick = () => { if (studio3d) { studio3d.targetYaw = 0.0; studio3d.targetPitch = 0.04; } };
+  document.getElementById('c3dViewProfile').onclick = () => { if (studio3d) { studio3d.setZoom('face'); studio3d.targetYaw = 0.96; studio3d.targetPitch = 0.04; syncCamButtons(); } };
+  document.getElementById('c3dRandom').onclick = () => randomize3DHero();
+  document.getElementById('c3dBtnClose').onclick = async () => { await bakeCustom3DHero(); closeCreator(true); };
+  document.getElementById('c3dBtnConfirm').onclick = () => confirm3DHero(true);
+
+  document.getElementById('btnWardrobe').onclick = () => openCreator();
   document.getElementById('btnCloseWardrobe').onclick = () => document.getElementById('wardrobeOverlay').classList.remove('open');
 
   document.getElementById('btnSceneJump').onclick = () => resetRun(true);
@@ -2709,20 +4514,48 @@
   window.__LANTERNBOUND_DEBUG__ = {
     isReady: () => assetsReady,
     getBundles: () => ({ ...BUNDLE_STATE }),
-    startChapter: (idx, atBoss = false) => { chapterIdx = idx; return resetRun(atBoss); },
+    startChapter: (idx, atBoss = false) => { closeCreator(false); chapterIdx = idx; return resetRun(atBoss); },
     setHero: (id) => { saveData.hero = id; persistSave(); },
     jumpToPos: (x, y) => { player.x = x; player.y = y; camX = Math.max(0, Math.min(curChap().bossArenaX, x - W * 0.3)); },
     triggerVictoryDemo: () => { if (boss) { boss.hp = 0; state = 'boss'; checkBossPhaseAndVictory(); } },
+    openCreator: (tab) => {
+      if (tab) {
+        creatorTab = tab;
+        document.querySelectorAll('#c3dTabs .c3d-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      }
+      openCreator();
+    },
+    closeCreator: () => closeCreator(true),
+    setFaceParam: (k, v, meshDirty = true) => { setCreatorParam(k, v, meshDirty); renderCreatorControls(); if (studio3d) studio3d.renderFrame(0); },
+    setCreatorCamera: (yaw, pitch = 0.04, zoom = 'face') => {
+      if (!studio3d) return;
+      studio3d.setZoom(zoom); studio3d.yaw = studio3d.targetYaw = yaw; studio3d.pitch = studio3d.targetPitch = pitch;
+      studio3d.camDist = zoom === 'face' ? 4.35 : 6.65; studio3d.camY = zoom === 'face' ? 1.00 : 0.16;
+      studio3d.renderFrame(0); syncCamButtons();
+    },
+    confirmAndStart: async (chapIdx = 0, atBoss = false) => {
+      chapterIdx = chapIdx;
+      await bakeCustom3DHero();
+      closeCreator(false);
+      await resetRun(atBoss);
+    },
+    getCreatorState: () => ({
+      open: creatorOpen, tab: creatorTab,
+      params: studio3d ? { ...studio3d.params } : null,
+      bakedActionW: IMG.customHeroAction ? IMG.customHeroAction.naturalWidth : 0,
+      bakedPortraitW: IMG.customHeroPortrait ? IMG.customHeroPortrait.naturalWidth : 0
+    }),
     getState: () => ({
       state, chapter: chapterIdx + 1, chapterName: curChap().name, hero: saveData.hero,
       x: Math.round(player.x), y: Math.round(player.y), hp: player.hp,
       bossName: boss ? boss.name : null, bossHp: boss ? boss.hp : 0,
       chimesLit, checkpointLit: !!(checkpoint && checkpoint.lit),
-      drums: drums.length, platforms: platforms.length, enemies: enemies.filter(e => e.alive).length
+      drums: drums.length, platforms: platforms.length, enemies: enemies.filter(e => e.alive).length,
+      creatorOpen, hasBaked3D: !!(IMG.customHeroAction && IMG.customHeroAction.naturalWidth > 0)
     })
   };
 
-  // Fast-Boot Splash -> Load Core Immediately -> Lazy Stream Ch2 & Ch3 in Background!
+  // Fast-Boot Splash -> Load Core Immediately -> Open Start-of-Game 3D Anime Character Creator!
   buildLevel();
   persistSave();
   (async function boot() {
@@ -2734,6 +4567,9 @@
       if (txt) txt.textContent = `展开九州三卷水墨长卷… ${Math.round(p * 100)}%`;
     });
     assetsReady = true;
+    // Open Start-of-Game 3D Anime Character Creator immediately so player picks & edits every facial feature!
+    openCreator();
+    await bakeCustom3DHero();
     syncPortraitDeck();
     if (bar) bar.style.width = '100%';
     if (ov) { ov.classList.add('done'); setTimeout(() => { ov.style.display = 'none'; }, 380); }
