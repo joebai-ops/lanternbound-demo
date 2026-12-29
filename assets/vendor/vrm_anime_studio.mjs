@@ -1,14 +1,14 @@
 // ============================================================================
-// REAL VROID VRM + THREE.JS MTOON 3D ANIME CHARACTER CREATOR STUDIO (v2)
-// - 3 official/CC0 VRoid .vrm anime models + local .vrm file import!
-// - Tailored 3D Guofeng Xianxia Costume Overlay (Cloud-Shoulder Mantle, Gilded
-//   Jade-Seal Waist Sash, Animated Flowing Tang Pibo Silk Ribbons, Orbiting Spirit
-//   Lantern & 5 3D Headgear Accessories — auto-fitted to each VRM's skeleton!)
-// - 3D Studio Ambient Floating Petals/Golden Motes + Glowing Lotus Pedestal Ring
-// - Full Real-Time Facial Editing: 3D vertex sculpting (jaw/chin/cheeks/eyes/brows/
-//   3D nose/lips) + 57 VRoid BlendShapes + Eye Makeup + Pupil Size + Gem Iris +
-//   Blush + Forehead Marks + 6 Live Expression Previews!
-// - 4-Pose Animated 3D Gameplay Sprite Baker (run0, run1, jump, slash + portrait)!
+// REAL VROID VRM + THREE.JS MTOON 3D ANIME CHARACTER CREATOR STUDIO (v3 COUTURE)
+// - Official/CC0 VRoid .vrm anime models + local .vrm file import!
+// - Hand-painted-grade Procedural Guofeng Hanfu UV Brocade Painting directly onto
+//   VRM Tops (Cross-Over Y-Lapel, Golden Cloud Damask, Gilded Huiwen Sleeve Cuffs!)
+// - Genshin/HSR-style Dual-Tone Ombre Anime Hair + Angel-Ring Strand Sheen!
+// - Sculpted & Textured 3D Guofeng Couture Suite: Curved Fluffy Fox Ears, Multi-Gem
+//   Tang Yingluo Necklace, Painted Cloud-Brocade Waist Sash & Swallowtail Ribbons,
+//   Pleated Side-Slit Silk Over-Skirt, Luminous Silk Pibo Ribbons, Calligraphic
+//   Palace Spirit Lantern with Halo, and Painted Golden Lotus Mandala Stage!
+// - Full Real-Time Facial Editing + 6 Live Expressions + 4-Pose Animated Baker!
 // ============================================================================
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -34,15 +34,16 @@ export const EYE_COLORS = [
   { name: '墨玉黑', hex: '#334155', top: '#0b1120', mid: '#334155', bot: '#cbd5e1' }
 ];
 
+// Genshin/HSR-Grade Dual-Tone Ombre Hair Palettes (root -> mid -> luminous tip!)
 export const HAIR_COLORS = [
-  { name: '原画发色', hex: '#8c6248', keepOrig: true, shadeHex: '#5a3b2c', brow: '#5b3f30' },
-  { name: '霜雪银', hex: '#ffffff', shadeHex: '#c0cee8', brow: '#64748b' },
-  { name: '玄墨黑', hex: '#1c2233', shadeHex: '#0b0e18', brow: '#1a1f2c' },
-  { name: '朱雀绯', hex: '#e84354', shadeHex: '#961e34', brow: '#7f1d1d' },
-  { name: '鎏金茶', hex: '#f2be6b', shadeHex: '#b57b36', brow: '#7c4a1a' },
-  { name: '青黛蓝', hex: '#4a85d4', shadeHex: '#254a8a', brow: '#1e3a5f' },
-  { name: '落樱粉', hex: '#ffb8d0', shadeHex: '#d46c92', brow: '#9d4c66' },
-  { name: '暮紫烟', hex: '#ab80e8', shadeHex: '#633fa3', brow: '#4c1d95' }
+  { name: '原画发色', hex: '#8c6248', keepOrig: true, root: '#5c3c28', mid: '#8c6248', tip: '#c48d62', shadeHex: '#5a3b2c', brow: '#5b3f30' },
+  { name: '霜雪冰银', hex: '#f2f7ff', root: '#eef4ff', mid: '#ffffff', tip: '#9ec9ff', shadeHex: '#b4c6e8', brow: '#64748b' },
+  { name: '玄墨青冥', hex: '#232d42', root: '#151a28', mid: '#232d42', tip: '#2a8f8f', shadeHex: '#0c101c', brow: '#1a1f2c' },
+  { name: '朱雀流焰', hex: '#e63c50', root: '#9c162c', mid: '#e63c50', tip: '#f5b041', shadeHex: '#8a172e', brow: '#7f1d1d' },
+  { name: '鎏金晚茶', hex: '#f0bc68', root: '#c48636', mid: '#f0bc68', tip: '#ffeab5', shadeHex: '#aa702c', brow: '#7c4a1a' },
+  { name: '青黛星海', hex: '#3d78cc', root: '#1d3c78', mid: '#3d78cc', tip: '#7ce8f5', shadeHex: '#1f4280', brow: '#1e3a5f' },
+  { name: '落樱蜜桃', hex: '#ffb5ce', root: '#f082aa', mid: '#ffb5ce', tip: '#ffe0b8', shadeHex: '#cf678e', brow: '#9d4c66' },
+  { name: '暮紫烟霞', hex: '#a47ae8', root: '#5b349c', mid: '#a47ae8', tip: '#f9b5d6', shadeHex: '#5c399c', brow: '#4c1d95' }
 ];
 
 export const LIP_COLORS = [
@@ -54,11 +55,11 @@ export const LIP_COLORS = [
 ];
 
 export const OUTFIT_THEMES = [
-  { name: '原版雅韵', hex: '#e2e8f0', keepOrig: true, mantleHex: '#187c7e', sashHex: '#c8233a', ribbonHex: '#f59e0b', goldHex: '#f5cb54' },
-  { name: '翠谷青莲', hex: '#14787a', topHex: '#1f888c', topShadeHex: '#0e4f56', botHex: '#1c303e', botShadeHex: '#0d1924', mantleHex: '#0f5f66', sashHex: '#c8233a', ribbonHex: '#38d9c0', goldHex: '#f6cf5d' },
-  { name: '朱雀鎏金', hex: '#c2263b', topHex: '#cf2d42', topShadeHex: '#7d1225', botHex: '#261420', botShadeHex: '#120810', mantleHex: '#9e182e', sashHex: '#f59e0b', ribbonHex: '#fb7185', goldHex: '#fde047' },
-  { name: '玄墨剑客', hex: '#263447', topHex: '#29374c', topShadeHex: '#141d2c', botHex: '#1b4e54', botShadeHex: '#0d2b32', mantleHex: '#1b2838', sashHex: '#14b8a6', ribbonHex: '#67e8f9', goldHex: '#eab308' },
-  { name: '敦煌落霞', hex: '#cc6b2e', topHex: '#d87035', topShadeHex: '#8c391a', botHex: '#631d32', botShadeHex: '#380c1c', mantleHex: '#9e431c', sashHex: '#eab308', ribbonHex: '#fdba74', goldHex: '#fef08a' }
+  { name: '原版雅韵', hex: '#e2e8f0', keepOrig: true, topA: '#238286', topB: '#0f4c54', lapel: '#fff8ec', trim: '#f5cb54', sashA: '#c8233a', sashB: '#7a0f22', skirtA: '#13565e', skirtB: '#092a34', ribbonA: '#5eead4', ribbonB: '#fef08a' },
+  { name: '翠谷青莲', hex: '#14787a', topA: '#228e92', topB: '#0d4e56', lapel: '#fff9ed', trim: '#f6d160', sashA: '#cf243c', sashB: '#7c0f24', skirtA: '#16666d', skirtB: '#0a2d36', ribbonA: '#4ae3cc', ribbonB: '#fef08a', botHex: '#122630', botShadeHex: '#08141c' },
+  { name: '朱雀鎏金', hex: '#c2263b', topA: '#d62f46', topB: '#7d1024', lapel: '#fff6e3', trim: '#fde047', sashA: '#f59e0b', sashB: '#b45309', skirtA: '#9f1239', skirtB: '#4c0519', ribbonA: '#fda4af', ribbonB: '#fde047', botHex: '#28101c', botShadeHex: '#12060c' },
+  { name: '玄墨剑客', hex: '#263447', topA: '#2b3b52', topB: '#121b2b', lapel: '#e6f7f5', trim: '#eab308', sashA: '#0d9488', sashB: '#064e3b', skirtA: '#1d2d40', skirtB: '#0b1420', ribbonA: '#67e8f9', ribbonB: '#fde68a', botHex: '#10222b', botShadeHex: '#071218' },
+  { name: '敦煌落霞', hex: '#cc6b2e', topA: '#df7436', topB: '#8a3519', lapel: '#fff5e0', trim: '#fef08a', sashA: '#9f1239', sashB: '#500724', skirtA: '#b45309', skirtB: '#5c210c', ribbonA: '#fdba74', ribbonB: '#fef08a', botHex: '#3b151e', botShadeHex: '#1e080e' }
 ];
 
 export const EXPRESSIONS = [
@@ -116,6 +117,312 @@ function hexToRgb(hex) {
   const n = parseInt(hex.replace('#', ''), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
+function lerpC(a, b, t) {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
+// ---------- 1. Genshin/HSR Dual-Tone Silky Ombre Hair Texture Painter! ----------
+function makeDualToneHairCanvas(origImg, hairCol) {
+  const w = origImg.width || 256, h = origImg.height || 512;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.drawImage(origImg, 0, 0, w, h);
+  const id = g.getImageData(0, 0, w, h), d = id.data;
+
+  const cRoot = hexToRgb(hairCol.root), cMid = hexToRgb(hairCol.mid), cTip = hexToRgb(hairCol.tip);
+  let maxLum = 180;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 20) continue;
+    const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    if (l > maxLum) maxLum = l;
+  }
+  const boost = Math.min(2.2, 248 / Math.max(70, maxLum));
+
+  for (let y = 0; y < h; y++) {
+    const v = y / h;
+    // Smooth 3-stop ombre along every hair strand (root -> glossy mid -> luminous ombre tip!)
+    const col = v < 0.58 ? lerpC(cRoot, cMid, v / 0.58) : lerpC(cMid, cTip, (v - 0.58) / 0.42);
+    // Subtle anime horizontal Angel-Ring specular sheen wave around v = 0.24..0.33!
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const lum = Math.min(1, ((0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) * boost) / 255);
+      // Silky strand variation
+      const strand = 0.80 + lum * 0.24 + Math.sin(x * 0.42) * 0.035;
+      const ringCenter = 0.27 + Math.sin((x / w) * Math.PI * 6) * 0.022;
+      const ring = Math.exp(-Math.pow((v - ringCenter) / 0.045, 2)) * (0.45 + 0.55 * Math.sin(x * 0.72) ** 2);
+      const specAdd = ring * 52;
+      d[i]     = Math.min(255, Math.round(col[0] * strand + specAdd));
+      d[i + 1] = Math.min(255, Math.round(col[1] * strand + specAdd));
+      d[i + 2] = Math.min(255, Math.round(col[2] * strand + specAdd));
+    }
+  }
+  g.putImageData(id, 0, 0);
+  return c;
+}
+
+// ---------- 2. Hand-Painted-Grade Guofeng Hanfu Brocade UV Painter (Transforms Plain VRM Tops!) ----------
+function drawCloudMotif(g, cx, cy, s, color, alpha = 0.28) {
+  g.save();
+  g.translate(cx, cy); g.scale(s, s);
+  g.strokeStyle = color; g.globalAlpha = alpha; g.lineWidth = 2.0; g.lineCap = 'round';
+  g.beginPath();
+  g.arc(-10, 0, 7, Math.PI * 0.8, Math.PI * 2.1);
+  g.arc(0, -3, 9, Math.PI * 1.1, Math.PI * 2.05);
+  g.arc(11, 0, 6.5, Math.PI * 1.1, Math.PI * 2.3);
+  g.moveTo(-16, 4); g.quadraticCurveTo(0, 7, 16, 4);
+  g.stroke();
+  g.restore();
+}
+
+function drawHuiwenBorder(g, x0, y0, len, h, color, vertical = false) {
+  g.save();
+  g.strokeStyle = color; g.lineWidth = 1.6;
+  const step = Math.max(8, h * 1.35);
+  for (let p = 0; p < len - step; p += step) {
+    g.beginPath();
+    if (!vertical) {
+      const x = x0 + p, y = y0;
+      g.moveTo(x, y + h); g.lineTo(x, y); g.lineTo(x + step * 0.82, y);
+      g.lineTo(x + step * 0.82, y + h * 0.72); g.lineTo(x + step * 0.32, y + h * 0.72);
+      g.lineTo(x + step * 0.32, y + h * 0.32); g.lineTo(x + step * 0.56, y + h * 0.32);
+    } else {
+      const x = x0, y = y0 + p;
+      g.moveTo(x + h, y); g.lineTo(x, y); g.lineTo(x, y + step * 0.82);
+      g.lineTo(x + h * 0.72, y + step * 0.82); g.lineTo(x + h * 0.72, y + step * 0.32);
+    }
+    g.stroke();
+  }
+  g.restore();
+}
+
+function makeHanfuTopCanvas(origImg, outf, isBoyVest = false) {
+  const w = 512, h = origImg && origImg.height > origImg.width ? 1024 : 512;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+
+  // Rich silk base gradient
+  const bg = g.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, outf.topA); bg.addColorStop(0.5, outf.topB); bg.addColorStop(1, outf.topA);
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+
+  // Preserve original subtle cloth crease shading via multiply!
+  if (origImg) {
+    const gray = makeGrayscaleCanvas(origImg);
+    g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.72;
+    g.drawImage(gray, 0, 0, w, h);
+    g.restore();
+  }
+
+  // Subtle woven Guofeng Cloud-Brocade Damask across fabric!
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 6; col++) {
+      const cx = (col + (row % 2) * 0.5) * (w / 5.5);
+      const cy = row * (h / 11);
+      drawCloudMotif(g, cx, cy, 1.05, outf.trim, 0.22);
+    }
+  }
+
+  if (!isBoyVest && h >= 900) {
+    // === VRM1 Girl Tops_01 UV (Front = y 0.08..0.42, Back = y 0.58..0.92) ===
+    // 1. Front Silk Gradient Overlay + Gilded Lower Hem
+    const fg = g.createLinearGradient(0, h * 0.08, 0, h * 0.42);
+    fg.addColorStop(0, outf.topA); fg.addColorStop(1, outf.topB);
+    g.save(); g.globalAlpha = 0.52; g.fillStyle = fg; g.fillRect(0, h * 0.06, w, h * 0.38); g.restore();
+
+    // 2. Authentic Hanfu Cross-Over Y-Lapel (交领右衽) on Front Chest!
+    g.save();
+    // Ivory inner under-collar (中衣)
+    g.fillStyle = outf.lapel;
+    g.beginPath();
+    g.moveTo(w * 0.36, h * 0.08); g.lineTo(w * 0.64, h * 0.08);
+    g.lineTo(w * 0.50, h * 0.225); g.closePath();
+    g.fill();
+
+    // Left-over-right lapel band (sash-accent silk + thick gold brocade piping!)
+    const drawLapelStrip = (x1, y1, x2, y2, width) => {
+      g.strokeStyle = outf.lapel; g.lineWidth = width + 6; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      g.strokeStyle = outf.sashA; g.lineWidth = width;
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      g.strokeStyle = outf.trim; g.lineWidth = 3.2;
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    };
+    // Under-lapel stops cleanly at center Y-junction (authentic 交领右衽 Y-collar, no X-tail!)
+    drawLapelStrip(w * 0.61, h * 0.095, w * 0.505, h * 0.195, 15);
+    // Main right-over-left lapel sweeping gracefully from left collarbone down toward right waist sash!
+    drawLapelStrip(w * 0.39, h * 0.095, w * 0.65, h * 0.34, 17);
+
+    // Delicate golden lotus embroidery near chest & back center!
+    for (const cy of [h * 0.26, h * 0.72]) {
+      drawCloudMotif(g, w * 0.50, cy, 2.2, outf.trim, 0.55);
+      drawCloudMotif(g, w * 0.36, cy + 44, 1.5, outf.trim, 0.36);
+      drawCloudMotif(g, w * 0.64, cy + 44, 1.5, outf.trim, 0.36);
+    }
+
+    // 3. Gilded Contrast Sleeve Cuffs (Front + Back outer sleeves!)
+    const paintCuff = (x1, y1, x2, y2) => {
+      g.strokeStyle = outf.sashA; g.lineWidth = 28; g.lineCap = 'butt';
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      g.strokeStyle = outf.trim; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    };
+    paintCuff(w * 0.04, h * 0.12, w * 0.13, h * 0.25);
+    paintCuff(w * 0.96, h * 0.12, w * 0.87, h * 0.25);
+    paintCuff(w * 0.04, h * 0.62, w * 0.13, h * 0.75);
+    paintCuff(w * 0.96, h * 0.62, w * 0.87, h * 0.75);
+
+    // 4. Gilded Huiwen Lower Hem Borders (Front + Back!)
+    for (const hy of [h * 0.382, h * 0.882]) {
+      g.fillStyle = outf.sashB; g.fillRect(w * 0.20, hy, w * 0.60, 26);
+      g.fillStyle = outf.trim;  g.fillRect(w * 0.20, hy, w * 0.60, 3.5);
+      drawHuiwenBorder(g, w * 0.21, hy + 6, w * 0.58, 13, outf.trim);
+    }
+    g.restore();
+  } else {
+    // === Boy Vest / Spirit Top UV: Ornate Gilded V-Neck Trim + Brocade Hem ===
+    g.save();
+    // Gold V-collar piping around standard VRoid vest V-neck (x=0.50, y=0.38..0.54)
+    g.strokeStyle = outf.trim; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(w * 0.41, h * 0.36); g.lineTo(w * 0.50, h * 0.54); g.lineTo(w * 0.59, h * 0.36); g.stroke();
+    g.fillStyle = outf.sashB; g.fillRect(0, h * 0.86, w, h * 0.09);
+    g.fillStyle = outf.trim;  g.fillRect(0, h * 0.86, w, 4);
+    drawHuiwenBorder(g, 10, h * 0.88, w - 20, 14, outf.trim);
+    drawCloudMotif(g, w * 0.50, h * 0.68, 2.0, outf.trim, 0.42);
+    g.restore();
+  }
+  return c;
+}
+
+// ---------- 3. Painted Couture CanvasTextures for 3D Accessories (Sash, Pleated Skirt, Pibo, Fox Ears, Palace Lantern, Lotus Floor!) ----------
+function makeBrocadeSashCanvas(outf) {
+  const w = 512, h = 128;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, outf.sashB); gr.addColorStop(0.5, outf.sashA); gr.addColorStop(1, outf.sashB);
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  // Gold embroidered upper & lower border bands + Huiwen fretwork + cloud scrolls
+  g.fillStyle = outf.trim;
+  g.fillRect(0, 4, w, 7); g.fillRect(0, h - 11, w, 7);
+  drawHuiwenBorder(g, 4, 15, w - 8, 16, outf.trim);
+  drawHuiwenBorder(g, 4, h - 31, w - 8, 16, outf.trim);
+  for (let x = 28; x < w; x += 64) drawCloudMotif(g, x, h / 2, 1.15, outf.trim, 0.58);
+  return c;
+}
+
+function makePleatedSkirtCanvas(outf) {
+  const w = 512, h = 256;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, outf.skirtA); gr.addColorStop(0.65, outf.skirtB); gr.addColorStop(1, outf.sashB);
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  // Vertical silk pleat shading lines (马面裙褶皱质感!)
+  for (let x = 0; x < w; x += 16) {
+    const pg = g.createLinearGradient(x, 0, x + 16, 0);
+    pg.addColorStop(0, 'rgba(0,0,0,0.28)'); pg.addColorStop(0.35, 'rgba(255,255,255,0.10)');
+    pg.addColorStop(0.75, 'rgba(0,0,0,0.06)'); pg.addColorStop(1, 'rgba(0,0,0,0.28)');
+    g.fillStyle = pg; g.fillRect(x, 0, 16, h);
+  }
+  // Embroidered cloud scrolls + gilded lower hem band!
+  for (let x = 32; x < w; x += 64) {
+    drawCloudMotif(g, x, h * 0.58, 1.35, outf.trim, 0.42);
+    drawCloudMotif(g, x + 28, h * 0.34, 0.95, outf.trim, 0.25);
+  }
+  g.fillStyle = outf.trim; g.fillRect(0, h - 32, w, 4); g.fillRect(0, h - 8, w, 5);
+  drawHuiwenBorder(g, 4, h - 25, w - 8, 14, outf.trim);
+  return c;
+}
+
+function makePiboSilkCanvas(outf) {
+  const w = 256, h = 64;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, outf.trim);
+  gr.addColorStop(0.14, outf.ribbonA);
+  gr.addColorStop(0.5, outf.ribbonB);
+  gr.addColorStop(0.86, outf.ribbonA);
+  gr.addColorStop(1, outf.trim);
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let x = 18; x < w; x += 48) drawCloudMotif(g, x, h / 2, 0.72, '#ffffff', 0.45);
+  return c;
+}
+
+function makeFoxEarFurCanvas(hairCol) {
+  const w = 128, h = 128;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  // Base-to-tip fur gradient (matches hair color -> slightly tinted velvety fox tip!)
+  const gr = g.createLinearGradient(0, h, 0, 0);
+  gr.addColorStop(0, hairCol.mid);
+  gr.addColorStop(0.65, hairCol.root);
+  gr.addColorStop(1, hairCol.tip);
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  // Subtle downy fur strokes
+  g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 1.5;
+  for (let x = 4; x < w; x += 6) {
+    g.beginPath(); g.moveTo(x, h); g.lineTo(x + (Math.random() - 0.5) * 4, 8); g.stroke();
+  }
+  return c;
+}
+
+function makePalaceLanternCanvas() {
+  const w = 256, h = 256;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  // Warm luminous silk-paper glow gradient
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, '#c2410c'); gr.addColorStop(0.18, '#fbbf24');
+  gr.addColorStop(0.50, '#fffbeb'); gr.addColorStop(0.82, '#fb923c'); gr.addColorStop(1, '#991b1b');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  // Crimson-gold palace lantern ribs & borders
+  g.fillStyle = '#9f1239'; g.fillRect(0, 0, w, 18); g.fillRect(0, h - 18, w, 18);
+  g.fillStyle = '#fde047'; g.fillRect(0, 18, w, 4); g.fillRect(0, h - 22, w, 4);
+  for (let i = 0; i < 6; i++) {
+    const x = Math.round((i / 6) * w);
+    g.fillStyle = '#7f1d1d'; g.fillRect(x, 0, 4, h);
+    // Hand-brushed calligraphy "渡" in center of alternating faces!
+    if (i % 2 === 0) {
+      g.fillStyle = '#9f1239'; g.font = 'bold 34px serif'; g.textAlign = 'center';
+      g.fillText('渡', x + w / 12, h * 0.56);
+    } else {
+      drawCloudMotif(g, x + w / 12, h * 0.50, 0.85, '#b45309', 0.65);
+    }
+  }
+  return c;
+}
+
+function makeLotusMandalaCanvas() {
+  const s = 512, c = document.createElement('canvas'); c.width = s; c.height = s;
+  const g = c.getContext('2d'), cx = s / 2, cy = s / 2;
+  const rg = g.createRadialGradient(cx, cy, 20, cx, cy, s * 0.48);
+  rg.addColorStop(0, 'rgba(94, 234, 212, 0.28)');
+  rg.addColorStop(0.55, 'rgba(253, 224, 71, 0.16)');
+  rg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+  g.fillStyle = rg; g.fillRect(0, 0, s, s);
+
+  g.strokeStyle = 'rgba(253, 224, 71, 0.72)'; g.lineWidth = 3;
+  g.beginPath(); g.arc(cx, cy, 220, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 1.6;
+  g.beginPath(); g.arc(cx, cy, 198, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = 'rgba(94, 234, 212, 0.65)';
+  g.beginPath(); g.arc(cx, cy, 142, 0, Math.PI * 2); g.stroke();
+
+  // 12-petal golden lotus ring!
+  g.save(); g.translate(cx, cy);
+  for (let i = 0; i < 12; i++) {
+    g.rotate((Math.PI * 2) / 12);
+    g.strokeStyle = 'rgba(254, 240, 138, 0.65)'; g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(0, -142); g.quadraticCurveTo(24, -172, 0, -198); g.quadraticCurveTo(-24, -172, 0, -142);
+    g.stroke();
+    g.fillStyle = 'rgba(253, 224, 71, 0.85)';
+    g.beginPath(); g.arc(0, -209, 3.2, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+  return c;
+}
 
 function makeGrayscaleCanvas(img) {
   const w = img.width || 256, h = img.height || 256;
@@ -145,7 +452,6 @@ function makeTintedIrisCanvas(origImg, eyeCol, pupilStyle, pupilSize = 1.0) {
   const g = c.getContext('2d');
   g.drawImage(origImg, 0, 0, w, h);
   const id = g.getImageData(0, 0, w, h), d = id.data;
-
   const cTop = hexToRgb(eyeCol.top), cMid = hexToRgb(eyeCol.mid), cBot = hexToRgb(eyeCol.bot);
 
   for (let y = 0; y < h; y++) {
@@ -154,31 +460,18 @@ function makeTintedIrisCanvas(origImg, eyeCol, pupilStyle, pupilSize = 1.0) {
       const i = (y * w + x) * 4;
       const a = d[i + 3];
       if (a < 18) continue;
-      const r = d[i], gr = d[i + 1], b = d[i + 2];
-      const lum = (0.299 * r + 0.587 * gr + 0.114 * b) / 255;
+      const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
       if (lum < 0.045) continue;
       const t = Math.max(0, Math.min(1, lum * 0.72 + vGrad * 0.45));
-      let tr, tg, tb;
-      if (t < 0.5) {
-        const k = t * 2;
-        tr = cTop[0] + (cMid[0] - cTop[0]) * k;
-        tg = cTop[1] + (cMid[1] - cTop[1]) * k;
-        tb = cTop[2] + (cMid[2] - cTop[2]) * k;
-      } else {
-        const k = (t - 0.5) * 2;
-        tr = cMid[0] + (cBot[0] - cMid[0]) * k;
-        tg = cMid[1] + (cBot[1] - cMid[1]) * k;
-        tb = cMid[2] + (cBot[2] - cMid[2]) * k;
-      }
+      const col = t < 0.5 ? lerpC(cTop, cMid, t * 2) : lerpC(cMid, cBot, (t - 0.5) * 2);
       const shade = Math.min(1, lum * 2.15);
-      d[i] = Math.min(255, Math.round(tr * shade));
-      d[i + 1] = Math.min(255, Math.round(tg * shade));
-      d[i + 2] = Math.min(255, Math.round(tb * shade));
+      d[i] = Math.min(255, Math.round(col[0] * shade));
+      d[i + 1] = Math.min(255, Math.round(col[1] * shade));
+      d[i + 2] = Math.min(255, Math.round(col[2] * shade));
     }
   }
   g.putImageData(id, 0, 0);
 
-  // Apply Pupil Zoom (scale both iris disks smoothly around their UV centers!)
   const centers = [[w * 0.252, h * 0.505], [w * 0.748, h * 0.505]];
   if (Math.abs(pupilSize - 1.0) > 0.015) {
     const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h;
@@ -189,33 +482,25 @@ function makeTintedIrisCanvas(origImg, eyeCol, pupilStyle, pupilSize = 1.0) {
       const halfW = w * 0.5;
       g.save();
       g.beginPath(); g.rect(side * halfW, 0, halfW, h); g.clip();
-      g.translate(cx, cy);
-      g.scale(pupilSize, pupilSize);
-      g.drawImage(tmp, -cx, -cy);
+      g.translate(cx, cy); g.scale(pupilSize, pupilSize); g.drawImage(tmp, -cx, -cy);
       g.restore();
     }
   }
 
-  // Paint crisp anime pupil motifs & luminous lower iris crescent onto BOTH VRoid iris UV disks!
   const rad = h * 0.215 * pupilSize;
   for (const [cx, cy] of centers) {
-    g.save();
-    g.translate(cx, cy);
-    g.fillStyle = 'rgba(255, 255, 255, 0.34)';
+    g.save(); g.translate(cx, cy);
+    g.fillStyle = 'rgba(255, 255, 255, 0.36)';
     g.beginPath(); g.ellipse(0, rad * 0.44, rad * 0.48, rad * 0.22, 0, 0, Math.PI * 2); g.fill();
-
     if (pupilStyle === 1) {
-      g.fillStyle = '#120814';
-      g.beginPath(); g.ellipse(0, 0, rad * 0.14, rad * 0.66, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#120814'; g.beginPath(); g.ellipse(0, 0, rad * 0.14, rad * 0.66, 0, 0, Math.PI * 2); g.fill();
       g.strokeStyle = eyeCol.bot; g.lineWidth = Math.max(1.5, rad * 0.06);
       g.beginPath(); g.ellipse(0, 0, rad * 0.18, rad * 0.68, 0, 0, Math.PI * 2); g.stroke();
     } else if (pupilStyle === 2) {
       g.fillStyle = 'rgba(255, 244, 248, 0.92)';
       for (let k = 0; k < 5; k++) {
         const ang = (k / 5) * Math.PI * 2 - Math.PI / 2;
-        g.beginPath();
-        g.ellipse(Math.cos(ang) * rad * 0.24, Math.sin(ang) * rad * 0.24, rad * 0.20, rad * 0.11, ang, 0, Math.PI * 2);
-        g.fill();
+        g.beginPath(); g.ellipse(Math.cos(ang) * rad * 0.24, Math.sin(ang) * rad * 0.24, rad * 0.20, rad * 0.11, ang, 0, Math.PI * 2); g.fill();
       }
       g.fillStyle = eyeCol.top; g.beginPath(); g.arc(0, 0, rad * 0.12, 0, Math.PI * 2); g.fill();
     } else if (pupilStyle === 3) {
@@ -238,147 +523,146 @@ function makeMakeupFaceCanvas(origImg, p) {
   const g = c.getContext('2d');
   g.drawImage(origImg, 0, 0, w, h);
 
-  // 1. Guofeng Eye Makeup / Eyeshadow Wings (painted softly around standard VRoid eye sockets x=0.34/0.66, y=0.54!)
   if (p.eyeMakeup > 0) {
     const mkCol = p.eyeMakeup === 1 ? 'rgba(225, 29, 72,' : (p.eyeMakeup === 2 ? 'rgba(245, 130, 32,' : 'rgba(51, 65, 85,');
     for (const s of [-1, 1]) {
-      const ex = w * (0.5 + s * 0.19);
-      const ey = h * 0.542;
+      const ex = w * (0.5 + s * 0.19), ey = h * 0.542;
       const eg = g.createRadialGradient(ex, ey, 2, ex, ey, w * 0.085);
-      eg.addColorStop(0, mkCol + '0.42)');
-      eg.addColorStop(0.55, mkCol + '0.18)');
-      eg.addColorStop(1, mkCol + '0)');
-      g.fillStyle = eg;
-      g.beginPath(); g.ellipse(ex, ey, w * 0.082, h * 0.036, s * -0.25, 0, Math.PI * 2); g.fill();
-      // Delicate outer phoenix eyeliner sweep!
-      g.strokeStyle = mkCol + '0.72)';
-      g.lineWidth = Math.max(1.8, w * 0.0045); g.lineCap = 'round';
-      g.beginPath();
-      g.moveTo(w * (0.5 + s * 0.175), h * 0.545);
-      g.quadraticCurveTo(w * (0.5 + s * 0.215), h * 0.532, w * (0.5 + s * 0.245), h * 0.514);
-      g.stroke();
+      eg.addColorStop(0, mkCol + '0.42)'); eg.addColorStop(0.55, mkCol + '0.18)'); eg.addColorStop(1, mkCol + '0)');
+      g.fillStyle = eg; g.beginPath(); g.ellipse(ex, ey, w * 0.082, h * 0.036, s * -0.25, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = mkCol + '0.72)'; g.lineWidth = Math.max(1.8, w * 0.0045); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(w * (0.5 + s * 0.175), h * 0.545); g.quadraticCurveTo(w * (0.5 + s * 0.215), h * 0.532, w * (0.5 + s * 0.245), h * 0.514); g.stroke();
     }
   }
-
-  // 2. Soft Rosy Anime Cheek Blush
   if (p.blush > 0.02) {
     for (const bx of [w * 0.315, w * 0.685]) {
-      const by = h * 0.652;
-      const rad = w * 0.095;
+      const by = h * 0.652, rad = w * 0.095;
       const bg = g.createRadialGradient(bx, by, 2, bx, by, rad);
       bg.addColorStop(0, `rgba(251, 113, 133, ${(p.blush * 0.38).toFixed(3)})`);
       bg.addColorStop(0.6, `rgba(251, 146, 160, ${(p.blush * 0.16).toFixed(3)})`);
       bg.addColorStop(1, 'rgba(251, 113, 133, 0)');
-      g.fillStyle = bg;
-      g.beginPath(); g.ellipse(bx, by, rad, rad * 0.62, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = bg; g.beginPath(); g.ellipse(bx, by, rad, rad * 0.62, 0, 0, Math.PI * 2); g.fill();
       if (p.blush > 0.45) {
-        g.strokeStyle = `rgba(244, 63, 94, ${(p.blush * 0.24).toFixed(2)})`;
-        g.lineWidth = Math.max(1.2, w * 0.0032); g.lineCap = 'round';
+        g.strokeStyle = `rgba(244, 63, 94, ${(p.blush * 0.24).toFixed(2)})`; g.lineWidth = Math.max(1.2, w * 0.0032); g.lineCap = 'round';
         for (let k = -1; k <= 1; k++) {
-          g.beginPath();
-          g.moveTo(bx + k * w * 0.015 - 2, by + h * 0.012);
-          g.lineTo(bx + k * w * 0.015 + 2, by - h * 0.008);
-          g.stroke();
+          g.beginPath(); g.moveTo(bx + k * w * 0.015 - 2, by + h * 0.012); g.lineTo(bx + k * w * 0.015 + 2, by - h * 0.008); g.stroke();
         }
       }
     }
   }
-
-  // 3. Soft Glossy Lip Tint
   const lip = LIP_COLORS[p.lipColor] || LIP_COLORS[0];
   if (lip && lip.alpha > 0.05) {
     g.save();
     const lx = w * 0.50, ly = h * 0.756;
     const lg = g.createRadialGradient(lx, ly, 1, lx, ly, w * 0.068);
-    lg.addColorStop(0, lip.hex);
-    lg.addColorStop(1, 'rgba(255, 220, 220, 0)');
-    g.globalAlpha = lip.alpha;
-    g.fillStyle = lg;
+    lg.addColorStop(0, lip.hex); lg.addColorStop(1, 'rgba(255, 220, 220, 0)');
+    g.globalAlpha = lip.alpha; g.fillStyle = lg;
     g.beginPath(); g.ellipse(lx, ly + h * 0.004, w * 0.066, h * 0.018, 0, 0, Math.PI * 2); g.fill();
-    g.globalAlpha = Math.min(0.65, lip.alpha * 1.15);
-    g.fillStyle = '#ffffff';
+    g.globalAlpha = Math.min(0.65, lip.alpha * 1.15); g.fillStyle = '#ffffff';
     g.beginPath(); g.ellipse(lx + w * 0.012, ly + h * 0.006, w * 0.014, h * 0.0045, 0, 0, Math.PI * 2); g.fill();
     g.restore();
   }
-
-  // 4. Guofeng Forehead Flower Mark / Beauty Tear Mole
-  const fx = w * 0.50, fy = h * 0.448;
-  const sc = w / 512;
+  const fx = w * 0.50, fy = h * 0.448, sc = w / 512;
   if (p.foreheadMark === 1) {
     g.save(); g.translate(fx, fy); g.scale(sc, sc);
     g.fillStyle = '#e11d48';
     g.beginPath(); g.moveTo(0, -14); g.quadraticCurveTo(6.5, -2, 0, 10); g.quadraticCurveTo(-6.5, -2, 0, -14); g.fill();
-    for (const s of [-1, 1]) {
-      g.beginPath(); g.moveTo(s * 2.5, 4); g.quadraticCurveTo(s * 13, -7, s * 11, -11); g.quadraticCurveTo(s * 6, -2, s * 2.5, 8); g.fill();
-    }
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 2.5, 4); g.quadraticCurveTo(s * 13, -7, s * 11, -11); g.quadraticCurveTo(s * 6, -2, s * 2.5, 8); g.fill(); }
     g.fillStyle = '#fde047'; g.beginPath(); g.arc(0, 10, 2.4, 0, Math.PI * 2); g.fill();
     g.restore();
   } else if (p.foreheadMark === 2) {
     g.save(); g.translate(fx, fy); g.scale(sc, sc);
     g.fillStyle = '#f59e0b'; g.strokeStyle = '#fef08a'; g.lineWidth = 1.4;
     g.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const r = i % 2 === 0 ? 12 : 4, a = (i / 8) * Math.PI * 2;
-      if (i === 0) g.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-      else g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    g.closePath(); g.fill(); g.stroke();
-    g.restore();
+    for (let i = 0; i < 8; i++) { const r = i % 2 === 0 ? 12 : 4, a = (i / 8) * Math.PI * 2; if (i === 0) g.moveTo(Math.cos(a) * r, Math.sin(a) * r); else g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    g.closePath(); g.fill(); g.stroke(); g.restore();
   } else if (p.foreheadMark === 3) {
     g.save(); g.translate(fx, fy); g.scale(sc, sc);
     g.fillStyle = '#0d9488'; g.strokeStyle = '#5eead4'; g.lineWidth = 1.3;
-    g.beginPath(); g.moveTo(0, -15); g.lineTo(5, 1); g.lineTo(0, 12); g.lineTo(-5, 1); g.closePath(); g.fill(); g.stroke();
-    g.restore();
+    g.beginPath(); g.moveTo(0, -15); g.lineTo(5, 1); g.lineTo(0, 12); g.lineTo(-5, 1); g.closePath(); g.fill(); g.stroke(); g.restore();
   } else if (p.foreheadMark === 4) {
-    g.fillStyle = '#3b1d28';
-    g.beginPath(); g.arc(w * 0.675, h * 0.612, 2.6 * sc, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#3b1d28'; g.beginPath(); g.arc(w * 0.675, h * 0.612, 2.6 * sc, 0, Math.PI * 2); g.fill();
   }
   return c;
 }
 
-// ---------- 5 Customizable 3D MToon Headgear Accessories (parented to normalized head!) ----------
+// ---------- 4. Sculpted Curved Fluffy Fox Ears & 5 Guofeng 3D Headgear ----------
+function buildSculptedFoxEarGeo(height, width, depth, isInner = false) {
+  const segU = 16, segV = 10;
+  const pos = [], uv = [], idx = [];
+  for (let iv = 0; iv <= segV; iv++) {
+    const t = iv / segV; // 0 base -> 1 tip
+    // Lush anime fox-ear profile: wide fluffy lower-mid bulge, graceful inward taper to cute pointed tip!
+    const bulge = Math.sin(Math.pow(t, 0.72) * Math.PI);
+    const rx = width * (0.20 + bulge * 0.85) * (1 - t * 0.88);
+    const rz = depth * (0.28 + bulge * 0.78) * (1 - t * 0.85);
+    const curveX = Math.pow(t, 1.8) * 0.016; // delicate graceful tip arch!
+    const curveZ = -Math.pow(t, 1.6) * 0.010;
+    const y = t * height;
+    for (let iu = 0; iu <= segU; iu++) {
+      const u = iu / segU;
+      const a = u * Math.PI * 2;
+      let px = Math.sin(a) * rx + curveX;
+      let pz = Math.cos(a) * rz + curveZ;
+      // Gently flatten front face of ear so inner ear hollow nests smoothly!
+      if (!isInner && Math.cos(a) > 0.25) pz *= 0.68;
+      pos.push(px, y, pz);
+      uv.push(u, 1 - t);
+    }
+  }
+  const s = segU + 1;
+  for (let iv = 0; iv < segV; iv++) {
+    for (let iu = 0; iu < segU; iu++) {
+      const a = iv * s + iu, b = a + 1, c = a + s, d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 function createHeadgearGroup() {
   const grp = new THREE.Group();
   grp.name = 'GuofengHeadgear';
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf7cf52, metalness: 0.72, roughness: 0.22 });
+  const rubyMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.25, roughness: 0.22, emissive: 0x5c0620 });
+  const jadeMat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, metalness: 0.35, roughness: 0.20, emissive: 0x064e3b });
 
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf6c945, metalness: 0.68, roughness: 0.24 });
-  const rubyMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.2, roughness: 0.25, emissive: 0x4c0519 });
-  const jadeMat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, metalness: 0.35, roughness: 0.22, emissive: 0x064e3b });
-
-  // 1. Fluffy Sculpted 3D Spirit Fox Ears
+  // 1. Sculpted Curved Fluffy Anime Fox Ears (with gradient fur texture!)
   const foxGrp = new THREE.Group();
-  const outerMat = new THREE.MeshToonMaterial({ color: 0xf4f7ff });
-  const innerMat = new THREE.MeshToonMaterial({ color: 0xfba8ba });
-  const earGeo = new THREE.ConeGeometry(0.036, 0.105, 14, 1);
-  earGeo.scale(0.86, 1.0, 0.52);
-  const inGeo = new THREE.ConeGeometry(0.020, 0.072, 10, 1);
-  inGeo.scale(0.84, 1.0, 0.34);
+  const outerMat = new THREE.MeshToonMaterial({ color: 0xffffff });
+  const innerMat = new THREE.MeshToonMaterial({ color: 0xfcb4c6 });
+  const earGeo = buildSculptedFoxEarGeo(0.118, 0.044, 0.026, false);
+  const inGeo  = buildSculptedFoxEarGeo(0.084, 0.024, 0.011, true);
   for (const s of [-1, 1]) {
     const pivot = new THREE.Group();
-    pivot.position.set(s * 0.068, 0.172, -0.012);
-    pivot.rotation.set(-0.08, s * 0.22, -s * 0.38);
-    const outer = new THREE.Mesh(earGeo, outerMat); outer.position.y = 0.042;
-    const inner = new THREE.Mesh(inGeo, innerMat); inner.position.set(0, 0.038, 0.012);
+    pivot.position.set(s * 0.066, 0.168, -0.010);
+    pivot.rotation.set(-0.08, s * 0.22, -s * 0.36);
+    if (s < 0) pivot.scale.x = -1;
+    const outer = new THREE.Mesh(earGeo, outerMat);
+    const inner = new THREE.Mesh(inGeo, innerMat);
+    inner.position.set(0.002, 0.008, 0.011);
     pivot.add(outer, inner);
     foxGrp.add(pivot);
   }
 
   // 2. Ornate Golden Guofeng Lotus Hairpin (步摇金簪)
   const pinGrp = new THREE.Group();
-  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0022, 0.22, 10), goldMat);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0022, 0.23, 10), goldMat);
   rod.position.set(0.015, 0.175, -0.055); rod.rotation.set(0.18, 0.1, 1.24);
-  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.015, 1), rubyMat);
-  gem.position.set(0.115, 0.205, -0.032);
-  const tassel = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.010, 0.055, 8), rubyMat);
-  tassel.position.set(0.118, 0.165, -0.030);
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.015, 1), rubyMat); gem.position.set(0.115, 0.205, -0.032);
+  const tassel = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.011, 0.058, 8), rubyMat); tassel.position.set(0.118, 0.165, -0.030);
   pinGrp.add(rod, gem, tassel);
 
   // 3. Xianxia Martial Jade Topknot Crown (玄玉束发冠)
   const crownGrp = new THREE.Group();
-  const cBase = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.052, 14, 1, true), goldMat);
+  const cBase = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.052, 16, 1, true), goldMat);
   cBase.position.set(0, 0.205, -0.045); cBase.rotation.x = -0.25;
-  const cJade = new THREE.Mesh(new THREE.OctahedronGeometry(0.016, 1), jadeMat);
-  cJade.position.set(0, 0.215, -0.012);
+  const cJade = new THREE.Mesh(new THREE.OctahedronGeometry(0.016, 1), jadeMat); cJade.position.set(0, 0.215, -0.012);
   const cPin = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.19, 8), goldMat);
   cPin.position.set(0, 0.205, -0.045); cPin.rotation.z = Math.PI / 2;
   crownGrp.add(cBase, cJade, cPin);
@@ -386,14 +670,11 @@ function createHeadgearGroup() {
   // 4. Dunhuang Celestial Lotus Diadem (敦煌飞天宝冠)
   const diademGrp = new THREE.Group();
   const arc = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.005, 8, 24, Math.PI * 0.92), goldMat);
-  arc.position.set(0, 0.145, 0.012);
-  arc.rotation.set(0.32, 0, Math.PI * 0.04);
-  const centerGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.016, 1), rubyMat);
-  centerGem.position.set(0, 0.195, 0.072);
+  arc.position.set(0, 0.145, 0.012); arc.rotation.set(0.32, 0, Math.PI * 0.04);
+  const centerGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.016, 1), rubyMat); centerGem.position.set(0, 0.195, 0.072);
   for (const s of [-1, 1]) {
-    const wing = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.042, 6), goldMat);
-    wing.position.set(s * 0.042, 0.190, 0.058);
-    wing.rotation.set(0.1, 0, -s * 0.45);
+    const wing = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.044, 6), goldMat);
+    wing.position.set(s * 0.042, 0.190, 0.058); wing.rotation.set(0.1, 0, -s * 0.45);
     diademGrp.add(wing);
   }
   diademGrp.add(arc, centerGem);
@@ -403,55 +684,22 @@ function createHeadgearGroup() {
   return grp;
 }
 
-// ---------- Tailored 3D Guofeng Xianxia Costume Overlay (Cloud-Collar Mantle + Jade Waist Sash + Animated Pibo Ribbons!) ----------
-function buildCloudMantleGeometry(rIn, rOut, dropY) {
-  const segU = 40, segV = 8;
-  const pos = [], idx = [];
-  for (let iv = 0; iv <= segV; iv++) {
-    const t = iv / segV;
-    for (let iu = 0; iu <= segU; iu++) {
-      const a = (iu / segU) * Math.PI * 2;
-      // 8-lobe scalloped Tang cloud-collar contour!
-      const lobe = 1.0 + Math.pow(t, 1.3) * 0.14 * Math.cos(a * 8);
-      const r = (rIn + (rOut - rIn) * t) * lobe;
-      // Elliptical shoulder-wider drape + graceful downward slope over chest & shoulders
-      const x = Math.sin(a) * r * 1.08;
-      const z = Math.cos(a) * r * 0.78;
-      const y = -Math.pow(t, 1.15) * dropY - Math.max(0, Math.cos(a)) * t * 0.032;
-      pos.push(x, y, z);
-    }
-  }
-  const s = segU + 1;
-  for (let iv = 0; iv < segV; iv++) {
-    for (let iu = 0; iu < segU; iu++) {
-      const a = iv * s + iu, b = a + 1, c = a + s, d = c + 1;
-      idx.push(a, c, b, b, c, d);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  return geo;
-}
-
+// ---------- 5. Sculpted & Brocade-Textured 3D Guofeng Couture Suite (Yingluo + Brocade Sash + Pleated Open-Front Over-Skirt + Silk Pibo!) ----------
 function buildPiboRibbonGeometry(shoulderW, len, zFront = 1) {
   const segU = 38, segV = 2;
-  const pos = [], idx = [];
-  const basePts = [];
+  const pos = [], uv = [], idx = [], basePts = [];
   for (let iu = 0; iu <= segU; iu++) {
-    const u = (iu / segU) * 2 - 1; // -1 (right tail) .. 0 (upper back arch) .. +1 (left tail)
-    const au = Math.abs(u);
-    const sgn = u >= 0 ? 1 : -1;
-    // Graceful celestial arc cleanly BEHIND shoulders (-zFront!), flaring softly outward at elbows & drifting down!
+    const u = (iu / segU) * 2 - 1;
+    const au = Math.abs(u), sgn = u >= 0 ? 1 : -1;
     const x = sgn * (Math.pow(au, 0.72) * (shoulderW + 0.20) + Math.sin(au * Math.PI) * 0.08);
     const y = 0.02 - Math.pow(au, 1.38) * len + Math.sin(au * Math.PI) * 0.05;
     const z = zFront * (-0.12 - Math.sin(au * Math.PI * 0.85) * 0.08);
-    const width = 0.020 + Math.sin(au * Math.PI) * 0.018;
+    const width = 0.024 + Math.sin(au * Math.PI) * 0.020;
     basePts.push({ x, y, z, width, au, sgn, zFront });
     for (let iv = 0; iv <= segV; iv++) {
-      const v = (iv / segV) - 0.5;
-      pos.push(x, y + v * width, z + v * width * 0.3);
+      const v = iv / segV;
+      pos.push(x, y + (v - 0.5) * width, z + (v - 0.5) * width * 0.3);
+      uv.push(iu / segU, v);
     }
   }
   const s = segV + 1;
@@ -463,146 +711,214 @@ function buildPiboRibbonGeometry(shoulderW, len, zFront = 1) {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
   geo.computeVertexNormals();
   geo.userData.basePts = basePts;
   return geo;
 }
 
-function attachGuofengCostume(vrm, dims) {
+// Sculpted Pleated Open-Front Martial Silk Over-Skirt (马面裙式开衩仙侠裙摆 — drapes gracefully over shorts with ZERO leg clipping!)
+function buildPleatedOverskirtGeo(rx, rz, height, zFront = 1) {
+  const segU = 36, segV = 8;
+  const pos = [], uv = [], idx = [];
+  // Sweeps around sides & back, leaving a clean stylish open V-slit in front center for free martial running!
+  const openHalf = 0.36; // radians open gap on front (+zFront)
+  const startAng = openHalf;
+  const endAng = Math.PI * 2 - openHalf;
+  for (let iv = 0; iv <= segV; iv++) {
+    const t = iv / segV; // 0 waist -> 1 flared hem
+    const flare = 1.0 + Math.pow(t, 1.1) * 0.58;
+    const y = -t * height;
+    for (let iu = 0; iu <= segU; iu++) {
+      const u = iu / segU;
+      const a = startAng + (endAng - startAng) * u; // 0 = front (+zFront), PI = back (-zFront)
+      // Crisp fluted Ma-Mian-Qun silk pleats!
+      const pleat = 1.0 + Math.sin(u * Math.PI * 14) * 0.045 * t;
+      const x = Math.sin(a) * rx * flare * pleat;
+      const z = zFront * Math.cos(a) * rz * flare * pleat;
+      pos.push(x, y, z);
+      uv.push(u, t);
+    }
+  }
+  const s = segU + 1;
+  for (let iv = 0; iv < segV; iv++) {
+    for (let iu = 0; iu < segU; iu++) {
+      const a = iv * s + iu, b = a + 1, c = a + s, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Tapered Swallowtail Silk Sash Ribbon (燕尾飘带)
+function buildSwallowtailGeo(wTop, wBot, len, zFront = 1) {
+  const segV = 8;
+  const pos = [], uv = [], idx = [];
+  for (let iv = 0; iv <= segV; iv++) {
+    const t = iv / segV;
+    const hw = (wTop + (wBot - wTop) * t) * 0.5;
+    const y = -t * len;
+    const z = zFront * (Math.sin(t * 2.4) * 0.016 + t * 0.018);
+    // Pointed swallowtail notch at very bottom row
+    const midY = (iv === segV) ? y + 0.026 : y;
+    pos.push(-hw, y, z, 0, midY, z + zFront * 0.003, hw, y, z);
+    uv.push(0, t, 0.5, t, 1, t);
+  }
+  for (let iv = 0; iv < segV; iv++) {
+    const r0 = iv * 3, r1 = r0 + 3;
+    idx.push(r0, r1, r0 + 1, r0 + 1, r1, r1 + 1, r0 + 1, r1 + 1, r0 + 2, r0 + 2, r1 + 1, r1 + 2);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function attachGuofengCostume(vrm, dims, isFemaleSkirt = false) {
   const hm = vrm.humanoid;
   const upperChest = hm.getNormalizedBoneNode('upperChest') || hm.getNormalizedBoneNode('chest');
   const spineNode = hm.getNormalizedBoneNode('spine') || hm.getNormalizedBoneNode('hips');
+  const hipsNode = hm.getNormalizedBoneNode('hips') || spineNode;
   if (!upperChest || !spineNode) return null;
 
   const isV0 = vrm.meta?.metaVersion === '0';
-  // Canonical forward direction in bone-local space (VRM1 = +Z, rotated VRM0 = -Z!)
   const zFront = isV0 ? -1 : 1;
 
-  const mantleMat = new THREE.MeshToonMaterial({ color: 0x0f5f66, side: THREE.DoubleSide });
-  const trimMat   = new THREE.MeshStandardMaterial({ color: 0xf6cf5d, metalness: 0.70, roughness: 0.22, side: THREE.DoubleSide });
-  const sashMat   = new THREE.MeshToonMaterial({ color: 0xc8233a, side: THREE.DoubleSide });
-  const ribbonMat = new THREE.MeshToonMaterial({ color: 0x38d9c0, side: THREE.DoubleSide, transparent: true, opacity: 0.90 });
-  const jadeMat   = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, metalness: 0.35, roughness: 0.20, emissive: 0x0f766e, emissiveIntensity: 0.42 });
+  const trimMat   = new THREE.MeshStandardMaterial({ color: 0xf7cf52, metalness: 0.72, roughness: 0.22, side: THREE.DoubleSide });
+  const sashMat   = new THREE.MeshToonMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  const skirtMat  = new THREE.MeshToonMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  const ribbonMat = new THREE.MeshToonMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+  const jadeMat   = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, metalness: 0.35, roughness: 0.18, emissive: 0x0f766e, emissiveIntensity: 0.45 });
+  const pearlMat  = new THREE.MeshStandardMaterial({ color: 0xfff8e7, metalness: 0.2, roughness: 0.22 });
 
-  // 1. Upper-Chest Group: Sleek Guofeng Gold-Jade Necklace Collar (璎珞) + Animated Back Celestial Pibo Silk Ribbon (披帛)!
+  // 1. Upper-Chest Group: Ornate Multi-Strand Tang Yingluo Necklace (唐风鎏金珍珠璎珞) + Textured Celestial Pibo Silk Ribbon!
   const chestGrp = new THREE.Group();
-  chestGrp.name = 'GuofengChestSuite';
   const neckOffY = Math.max(0.08, dims.neckY - dims.upperChestY);
 
-  // Delicate crescent gold collar hugging cleanly around collarbone (zero stiff cone!)
-  const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.070, 0.0042, 10, 32), trimMat);
+  const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.070, 0.004, 10, 32), trimMat);
   collarRing.position.set(0, neckOffY - 0.014, zFront * 0.010);
   collarRing.rotation.x = Math.PI / 2 + zFront * 0.22;
 
-  // Front Yingluo Jade Pendant & Flanking Gold Beads resting cleanly at sternum!
+  // Lower draped gold chain + 5 graduated pearl/jade drops
   const chestSeal = new THREE.Mesh(new THREE.OctahedronGeometry(0.015, 1), jadeMat);
   chestSeal.scale.set(1.0, 1.25, 0.48);
-  chestSeal.position.set(0, neckOffY - 0.068, zFront * (dims.chestZ * 0.72));
-  const chestFrame = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.0028, 8, 18), trimMat);
+  chestSeal.position.set(0, neckOffY - 0.072, zFront * (dims.chestZ * 0.74));
+  const chestFrame = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.0028, 8, 18), trimMat);
   chestFrame.position.copy(chestSeal.position);
-  for (const s of [-1, 1]) {
-    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 10, 8), trimMat);
-    bead.position.set(s * 0.036, neckOffY - 0.048, zFront * (dims.chestZ * 0.62));
+  for (const [ox, oy, oz, sz, isPearl] of [
+    [-0.034, -0.056, 0.68, 0.0058, true], [0.034, -0.056, 0.68, 0.0058, true],
+    [-0.062, -0.038, 0.50, 0.0048, false], [0.062, -0.038, 0.50, 0.0048, false]
+  ]) {
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(sz, 10, 8), isPearl ? pearlMat : trimMat);
+    bead.position.set(ox, neckOffY + oy, zFront * (dims.chestZ * oz));
     chestGrp.add(bead);
   }
 
-  // Animated Flowing Tang Pibo Silk Ribbon (drapes gracefully BEHIND shoulders!)
-  const piboGeo = buildPiboRibbonGeometry(dims.shoulderW, 0.68, zFront);
+  const piboGeo = buildPiboRibbonGeometry(dims.shoulderW, 0.70, zFront);
   const pibo = new THREE.Mesh(piboGeo, ribbonMat);
   pibo.position.set(0, neckOffY - 0.02, 0);
-
   chestGrp.add(collarRing, chestSeal, chestFrame, pibo);
   upperChest.add(chestGrp);
 
-  // 2. Waist Group: Snug Slim Gilded Silk Waistband + Front Jade Seal + Flowing Front Sash Tails!
+  // 2. Waist Group: Brocade-Textured Gilded Silk Waistband + Jade Seal + Tapered Swallowtail Silk Ribbons!
   const waistGrp = new THREE.Group();
-  waistGrp.name = 'GuofengWaistSuite';
-  const rx = dims.waistW * 0.90, rz = dims.waistZ * 0.88;
-  const sashGeo = new THREE.CylinderGeometry(rx, rx * 1.03, 0.044, 28, 1, true);
+  const rx = dims.waistW * 0.92, rz = dims.waistZ * 0.90;
+  const sashGeo = new THREE.CylinderGeometry(rx, rx * 1.03, 0.048, 32, 1, true);
   sashGeo.scale(1, 1, rz / rx);
   const sashBand = new THREE.Mesh(sashGeo, sashMat);
   sashBand.position.set(0, 0.024, zFront * 0.006);
 
-  const goldTop = new THREE.Mesh(new THREE.TorusGeometry(rx * 1.005, 0.0032, 8, 28), trimMat);
-  goldTop.scale.set(1, rz / rx, 1); goldTop.rotation.x = Math.PI / 2; goldTop.position.set(0, 0.045, zFront * 0.006);
-  const goldBot = goldTop.clone(); goldBot.position.set(0, 0.003, zFront * 0.006);
-
-  const waistSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.010, 8), trimMat);
+  const waistSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.023, 0.010, 8), trimMat);
   waistSeal.rotation.x = Math.PI / 2;
-  waistSeal.position.set(0, 0.024, zFront * (rz + 0.010));
+  waistSeal.position.set(0, 0.024, zFront * (rz + 0.011));
   const waistJade = new THREE.Mesh(new THREE.OctahedronGeometry(0.013, 1), jadeMat);
   waistJade.scale.set(1, 1, 0.5);
-  waistJade.position.set(0, 0.024, zFront * (rz + 0.015));
+  waistJade.position.set(0, 0.024, zFront * (rz + 0.016));
 
-  // Twin graceful front silk sash ribbons
-  const tailGeo = new THREE.PlaneGeometry(0.036, 0.25, 2, 8);
-  const tPos = tailGeo.attributes.position;
-  for (let i = 0; i < tPos.count; i++) {
-    const ty = tPos.getY(i);
-    const frac = (0.125 - ty) / 0.25;
-    tPos.setZ(i, zFront * (Math.sin(frac * 2.2) * 0.018 + frac * 0.016));
-  }
-  tailGeo.computeVertexNormals();
+  const tailGeo = buildSwallowtailGeo(0.034, 0.044, 0.28, zFront);
   const tailL = new THREE.Mesh(tailGeo, sashMat);
-  tailL.position.set(-0.018, -0.115, zFront * (rz + 0.010)); tailL.rotation.z = -0.07;
+  tailL.position.set(-0.020, 0.004, zFront * (rz + 0.010)); tailL.rotation.z = -0.10;
   const tailR = new THREE.Mesh(tailGeo, sashMat);
-  tailR.position.set(0.018, -0.125, zFront * (rz + 0.008)); tailR.rotation.z = 0.11;
+  tailR.position.set(0.020, 0.004, zFront * (rz + 0.008)); tailR.rotation.z = 0.14;
 
-  waistGrp.add(sashBand, goldTop, goldBot, waistSeal, waistJade, tailL, tailR);
+  waistGrp.add(sashBand, waistSeal, waistJade, tailL, tailR);
   spineNode.add(waistGrp);
 
-  return { chestGrp, waistGrp, piboGeo, mats: { mantleMat, trimMat, sashMat, ribbonMat } };
+  // 3. Sculpted Pleated Open-Front Silk Over-Skirt (马面裙仙侠战裙摆 on female VRM!)
+  let skirtMesh = null;
+  if (isFemaleSkirt && hipsNode) {
+    const skirtGeo = buildPleatedOverskirtGeo(rx * 1.02, rz * 1.02, 0.32, zFront);
+    skirtMesh = new THREE.Mesh(skirtGeo, skirtMat);
+    skirtMesh.position.set(0, 0.072, zFront * 0.006);
+    hipsNode.add(skirtMesh);
+  }
+
+  return { chestGrp, waistGrp, skirtMesh, piboGeo, mats: { trimMat, sashMat, skirtMat, ribbonMat } };
 }
 
-// ---------- 3D Orbiting Spirit Paper Lantern + Studio Ambient Floating Petals & Lotus Floor Ring! ----------
+// ---------- 6. Studio Ambient Petals, Illustrated Calligraphic Palace Lantern & Painted Lotus Mandala Floor! ----------
 function createStudioEnvironment() {
   const env = new THREE.Group();
 
-  // 1. Floating Golden-Petal Particle Field (80 soft glowing motes drifting in 3D!)
-  const count = 80;
-  const pPos = new Float32Array(count * 3);
-  const pCol = new Float32Array(count * 3);
-  const pSeed = new Float32Array(count);
+  // 1. Floating Golden-Petal Particle Field
+  const count = 88;
+  const pPos = new Float32Array(count * 3), pCol = new Float32Array(count * 3), pSeed = new Float32Array(count);
   for (let i = 0; i < count; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const rad = 0.45 + Math.random() * 1.15;
+    const ang = Math.random() * Math.PI * 2, rad = 0.42 + Math.random() * 1.15;
     pPos[i * 3] = Math.cos(ang) * rad;
-    pPos[i * 3 + 1] = 0.2 + Math.random() * 1.85;
-    pPos[i * 3 + 2] = Math.sin(ang) * rad - 0.2;
+    pPos[i * 3 + 1] = 0.18 + Math.random() * 1.9;
+    pPos[i * 3 + 2] = Math.sin(ang) * rad - 0.18;
     const isPetal = i % 3 === 0;
-    pCol[i * 3] = isPetal ? 1.0 : 1.0;
-    pCol[i * 3 + 1] = isPetal ? 0.78 : 0.92;
-    pCol[i * 3 + 2] = isPetal ? 0.85 : 0.56;
+    pCol[i * 3] = 1.0; pCol[i * 3 + 1] = isPetal ? 0.78 : 0.92; pCol[i * 3 + 2] = isPetal ? 0.86 : 0.56;
     pSeed[i] = Math.random() * 10;
   }
   const ptGeo = new THREE.BufferGeometry();
   ptGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
   ptGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
-  const ptMat = new THREE.PointsMaterial({ size: 0.026, vertexColors: true, transparent: true, opacity: 0.72, depthWrite: false });
-  const motes = new THREE.Points(ptGeo, ptMat);
+  const motes = new THREE.Points(ptGeo, new THREE.PointsMaterial({ size: 0.026, vertexColors: true, transparent: true, opacity: 0.75, depthWrite: false }));
 
-  // 2. Glowing Guofeng Lotus Floor Ring (subtle golden aura circle at y = 0.01)
-  const ringGeo = new THREE.RingGeometry(0.32, 0.36, 48);
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.42 });
-  const floorRing = new THREE.Mesh(ringGeo, ringMat);
+  // 2. Painted Golden Lotus Mandala Stage Ring at y = 0.01!
+  const lotusTex = new THREE.CanvasTexture(makeLotusMandalaCanvas());
+  lotusTex.colorSpace = THREE.SRGBColorSpace;
+  const floorRing = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.92, 0.92),
+    new THREE.MeshBasicMaterial({ map: lotusTex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })
+  );
   floorRing.rotation.x = -Math.PI / 2;
   floorRing.position.y = 0.01;
-  const innerRing = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.255, 36), new THREE.MeshBasicMaterial({ color: 0x5eead4, side: THREE.DoubleSide, transparent: true, opacity: 0.35 }));
-  innerRing.rotation.x = -Math.PI / 2; innerRing.position.y = 0.012;
 
-  // 3. Cute 3D Floating Spirit Paper Lantern (随身渡灯) orbiting gently beside character!
+  // 3. Illustrated Tang Palace Spirit Lantern ("渡") + Soft Golden Halo Glow!
   const lantern = new THREE.Group();
-  const lGold = new THREE.MeshStandardMaterial({ color: 0xf6c945, metalness: 0.65, roughness: 0.25 });
-  const lPaper = new THREE.MeshStandardMaterial({ color: 0xfff0b3, emissive: 0xf59e0b, emissiveIntensity: 0.85, roughness: 0.35 });
-  const lRed = new THREE.MeshToonMaterial({ color: 0xdc2626 });
-  const lBody = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.078, 6), lPaper);
-  const lCapT = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.042, 0.018, 6), lGold); lCapT.position.y = 0.046;
-  const lCapB = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.020, 0.014, 6), lGold); lCapB.position.y = -0.044;
-  const lTassel = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.012, 0.055, 8), lRed); lTassel.position.y = -0.075;
-  lantern.add(lBody, lCapT, lCapB, lTassel);
+  const lTex = new THREE.CanvasTexture(makePalaceLanternCanvas());
+  lTex.colorSpace = THREE.SRGBColorSpace;
+  const lGold = new THREE.MeshStandardMaterial({ color: 0xf7cf52, metalness: 0.72, roughness: 0.22 });
+  const lPaper = new THREE.MeshStandardMaterial({ map: lTex, emissive: 0xf59e0b, emissiveMap: lTex, emissiveIntensity: 0.55, roughness: 0.35 });
+  const lRed = new THREE.MeshToonMaterial({ color: 0xc81e3a });
+  const lBody = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.034, 0.086, 6), lPaper);
+  const lCapT = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.044, 0.018, 6), lGold); lCapT.position.y = 0.050;
+  const lCapB = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.018, 0.015, 6), lGold); lCapB.position.y = -0.048;
+  const lRing = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0022, 6, 14), lGold); lRing.position.y = 0.065;
+  const lTassel = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.012, 0.058, 8), lRed); lTassel.position.y = -0.080;
 
-  env.add(motes, floorRing, innerRing, lantern);
+  // Soft warm glow sprite around lantern
+  const gC = document.createElement('canvas'); gC.width = 64; gC.height = 64;
+  const gg = gC.getContext('2d');
+  const gRad = gg.createRadialGradient(32, 32, 4, 32, 32, 32);
+  gRad.addColorStop(0, 'rgba(255, 240, 175, 0.78)'); gRad.addColorStop(0.5, 'rgba(251, 146, 60, 0.28)'); gRad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+  gg.fillStyle = gRad; gg.fillRect(0, 0, 64, 64);
+  const haloSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gC), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  haloSprite.scale.set(0.24, 0.24, 1);
+  lantern.add(haloSprite, lBody, lCapT, lCapB, lRing, lTassel);
+
+  env.add(motes, floorRing, lantern);
   return { env, motes, ptGeo, pSeed, floorRing, lantern };
 }
 
@@ -619,15 +935,14 @@ export class VRMAnimeStudio {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(25, 1, 0.08, 30);
 
-    // Calibrated Studio MToon Lighting
     this.keyLight = new THREE.DirectionalLight(0xfffaf2, 1.38);
     this.keyLight.position.set(1.1, 2.0, 2.6);
     this.scene.add(this.keyLight);
 
-    this.hemiLight = new THREE.HemisphereLight(0xeef8ff, 0x1d343d, 0.52);
+    this.hemiLight = new THREE.HemisphereLight(0xeef8ff, 0x1d343d, 0.54);
     this.scene.add(this.hemiLight);
 
-    this.rimLight = new THREE.DirectionalLight(0xfde68a, 0.45);
+    this.rimLight = new THREE.DirectionalLight(0xfde68a, 0.48);
     this.rimLight.position.set(-1.4, 1.8, -1.8);
     this.scene.add(this.rimLight);
 
@@ -649,7 +964,7 @@ export class VRMAnimeStudio {
     this.targetYaw = 0.14;
     this.targetPitch = 0.03;
     this.zoomMode = 'full';
-    this.camDist = 2.32;
+    this.camDist = 2.38;
     this.camY = 1.18;
     this.time = 0;
     this.blinkTimer = 2.6;
@@ -690,8 +1005,7 @@ export class VRMAnimeStudio {
       if (!vrm) throw new Error('非有效 VRM 模型文件');
       if (vrm.meta?.metaVersion === '0') VRMUtils.rotateVRM0(vrm);
       this._applyPose(vrm, 0, 'idle');
-      vrm.update(0.016);
-      vrm.scene.updateMatrixWorld(true);
+      vrm.update(0.016); vrm.scene.updateMatrixWorld(true);
       const customId = 'custom_' + Date.now();
       const entry = this._analyzeVrm(customId, vrm);
       this.vrmCache.set(customId, entry);
@@ -725,8 +1039,7 @@ export class VRMAnimeStudio {
     if (vrm.meta?.metaVersion === '0') VRMUtils.rotateVRM0(vrm);
 
     this._applyPose(vrm, 0, 'idle');
-    vrm.update(0.016);
-    vrm.scene.updateMatrixWorld(true);
+    vrm.update(0.016); vrm.scene.updateMatrixWorld(true);
 
     const entry = this._analyzeVrm(preset.id, vrm);
     this.vrmCache.set(preset.id, entry);
@@ -743,21 +1056,17 @@ export class VRMAnimeStudio {
     this.applyAllCustomizations(true);
   }
 
-  // Multi-Pose Humanoid Rigging: 'idle' | 'run0' | 'run1' | 'jump' | 'slash'
   _applyPose(vrm, t = 0, mode = 'idle') {
     const hm = vrm.humanoid;
     if (!hm) return;
     const isV0 = vrm.meta?.metaVersion === '0';
     const armDown = isV0 ? 1 : -1;
-    const setR = (name, x, y, z) => {
-      const n = hm.getNormalizedBoneNode(name);
-      if (n) n.rotation.set(x, y, z);
-    };
+    const legFwd = isV0 ? -1 : 1;
+    const setR = (name, x, y, z) => { const n = hm.getNormalizedBoneNode(name); if (n) n.rotation.set(x, y, z); };
     const br = Math.sin(t * 2.1) * 0.014;
 
     if (mode === 'run0' || mode === 'run1') {
       const s = mode === 'run0' ? 1 : -1;
-      const legFwd = isV0 ? -1 : 1;
       setR('hips', 0.12, s * 0.14, 0);
       setR('spine', 0.14, -s * 0.10, 0);
       setR('chest', 0.08, -s * 0.06, 0);
@@ -773,7 +1082,6 @@ export class VRMAnimeStudio {
       setR('rightUpperLeg', -legFwd * s * 0.48, 0, -0.03);
       setR('rightLowerLeg', legFwd * (s > 0 ? 0.92 : 0.35), 0, 0);
     } else if (mode === 'jump') {
-      const legFwd = isV0 ? -1 : 1;
       setR('hips', -0.06, 0.12, 0.03);
       setR('spine', -0.04, -0.08, 0);
       setR('chest', 0.04, -0.04, 0);
@@ -789,7 +1097,6 @@ export class VRMAnimeStudio {
       setR('rightUpperLeg', -legFwd * 0.24, -0.04, -0.05);
       setR('rightLowerLeg', legFwd * 0.55, 0, 0);
     } else if (mode === 'slash') {
-      const legFwd = isV0 ? -1 : 1;
       setR('hips', 0.14, 0.28, 0);
       setR('spine', 0.12, -0.20, 0.04);
       setR('chest', 0.10, -0.24, 0.04);
@@ -805,16 +1112,15 @@ export class VRMAnimeStudio {
       setR('rightUpperLeg', -legFwd * 0.44, 0, -0.06);
       setR('rightLowerLeg', legFwd * 0.32, 0, 0);
     } else {
-      // Graceful natural anime showcase standing pose
       setR('hips', 0, 0.03, 0);
       setR('spine', br * 0.35, -0.015, 0);
       setR('chest', br, 0, 0);
       setR('head', Math.sin(t * 1.15) * 0.022, Math.sin(t * 0.72) * 0.034, Math.sin(t * 0.9) * 0.022);
-      setR('leftShoulder', 0, 0, isV0 ? 0 : -0.18);
-      setR('rightShoulder', 0, 0, isV0 ? 0 : 0.18);
-      setR('leftUpperArm', 0.05, 0.04, armDown * ((isV0 ? 1.24 : 1.04) + br * 0.4));
+      setR('leftShoulder', 0, 0, isV0 ? 0 : -0.14);
+      setR('rightShoulder', 0, 0, isV0 ? 0 : 0.14);
+      setR('leftUpperArm', 0.05, 0.04, armDown * ((isV0 ? 1.24 : 1.12) + br * 0.4));
       setR('leftLowerArm', 0.0, armDown * 0.18, armDown * 0.06);
-      setR('rightUpperArm', 0.05, -0.04, -armDown * ((isV0 ? 1.24 : 1.04) + br * 0.4));
+      setR('rightUpperArm', 0.05, -0.04, -armDown * ((isV0 ? 1.24 : 1.12) + br * 0.4));
       setR('rightLowerArm', 0.0, -armDown * 0.18, -armDown * 0.06);
       setR('leftUpperLeg', 0.015, 0.03, 0.025);
       setR('leftLowerLeg', -0.03, 0, 0);
@@ -838,7 +1144,6 @@ export class VRMAnimeStudio {
     const hipsPos = bonePos('hips');
     const lArmPos = bonePos('leftUpperArm');
 
-    // Measure exact chest & waist depth/width for tailored Guofeng costume fit!
     let waistW = 0.145, waistZ = 0.130, chestZ = 0.132;
     const tmpV = new THREE.Vector3();
     vrm.scene.traverse((o) => {
@@ -846,12 +1151,9 @@ export class VRMAnimeStudio {
       const pa = o.geometry.attributes.position;
       for (let i = 0; i < pa.count; i++) {
         tmpV.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
-        if (Math.abs(tmpV.y - (uChestPos.y + 0.04)) < 0.04 && Math.abs(tmpV.x) < 0.22) {
-          chestZ = Math.max(chestZ, tmpV.z);
-        }
+        if (Math.abs(tmpV.y - (uChestPos.y + 0.04)) < 0.04 && Math.abs(tmpV.x) < 0.22) chestZ = Math.max(chestZ, tmpV.z);
         if (Math.abs(tmpV.y - (hipsPos.y + 0.10)) < 0.04 && Math.abs(tmpV.x) < 0.22) {
-          waistW = Math.max(waistW, Math.abs(tmpV.x));
-          waistZ = Math.max(waistZ, tmpV.z);
+          waistW = Math.max(waistW, Math.abs(tmpV.x)); waistZ = Math.max(waistZ, tmpV.z);
         }
       }
     });
@@ -863,29 +1165,17 @@ export class VRMAnimeStudio {
       waistZ: Math.min(0.150, Math.max(0.115, waistZ))
     };
 
-    // Attach 3D Headgear & Tailored Guofeng Xianxia Costume Suite!
     const headgear = createHeadgearGroup();
     if (headNode) headNode.add(headgear);
-    const costume = attachGuofengCostume(vrm, dims);
+    const costume = attachGuofengCostume(vrm, dims, id === 'fox');
 
-    const faceMeshes = [];
-    const faceAttrs = new Map();
-    const mats = {
-      faceSkin: [], bodySkin: [], eyeIris: [], eyeHighlight: [],
-      faceBrow: [], faceMouth: [], hair: [], clothTop: [], clothBot: []
-    };
-    const origImages = new Map();
-    const grayTextures = new Map();
-
+    const faceMeshes = [], faceAttrs = new Map();
+    const mats = { faceSkin: [], bodySkin: [], eyeIris: [], eyeHighlight: [], faceBrow: [], faceMouth: [], hair: [], clothTop: [], clothBot: [] };
+    const origImages = new Map(), grayTextures = new Map();
     const lm = {
-      headY: headPos.y,
-      eyeCX: 0.034, eyeCY: headPos.y + 0.056, eyeCZ: 0.056,
-      browCY: headPos.y + 0.092,
-      mouthCY: headPos.y + 0.002,
-      noseCY: headPos.y + 0.033,
-      chinY: headPos.y - 0.033
+      headY: headPos.y, eyeCX: 0.034, eyeCY: headPos.y + 0.056, eyeCZ: 0.056,
+      browCY: headPos.y + 0.092, mouthCY: headPos.y + 0.002, noseCY: headPos.y + 0.033, chinY: headPos.y - 0.033
     };
-
     const invScene = new THREE.Matrix4().copy(vrm.scene.matrixWorld).invert();
 
     vrm.scene.traverse((o) => {
@@ -911,20 +1201,15 @@ export class VRMAnimeStudio {
         }
         if (/EyeIris/i.test(matNames) && posAttr.count < 800) {
           let sx = 0, sy = 0, sz = 0;
-          for (let i = 0; i < posAttr.count; i++) {
-            tmpV.fromBufferAttribute(posAttr, i).applyMatrix4(o.matrixWorld).applyMatrix4(invScene);
-            sx += Math.abs(tmpV.x); sy += tmpV.y; sz += tmpV.z;
-          }
+          for (let i = 0; i < posAttr.count; i++) { tmpV.fromBufferAttribute(posAttr, i).applyMatrix4(o.matrixWorld).applyMatrix4(invScene); sx += Math.abs(tmpV.x); sy += tmpV.y; sz += tmpV.z; }
           lm.eyeCX = sx / posAttr.count; lm.eyeCY = sy / posAttr.count; lm.eyeCZ = sz / posAttr.count;
         }
         if (/FaceBrow/i.test(matNames) && posAttr.count < 400) {
-          let sy = 0;
-          for (let i = 0; i < posAttr.count; i++) { tmpV.fromBufferAttribute(posAttr, i).applyMatrix4(o.matrixWorld).applyMatrix4(invScene); sy += tmpV.y; }
+          let sy = 0; for (let i = 0; i < posAttr.count; i++) { tmpV.fromBufferAttribute(posAttr, i).applyMatrix4(o.matrixWorld).applyMatrix4(invScene); sy += tmpV.y; }
           lm.browCY = sy / posAttr.count;
         }
         if (/FaceMouth/i.test(matNames) && posAttr.count < 1600) {
-          let sy = 0;
-          for (let i = 0; i < posAttr.count; i++) { tmpV.fromBufferAttribute(posAttr, i).applyMatrix4(o.matrixWorld).applyMatrix4(invScene); sy += tmpV.y; }
+          let sy = 0; for (let i = 0; i < posAttr.count; i++) { tmpV.fromBufferAttribute(posAttr, i).applyMatrix4(o.matrixWorld).applyMatrix4(invScene); sy += tmpV.y; }
           lm.mouthCY = sy / posAttr.count;
         }
       }
@@ -935,8 +1220,7 @@ export class VRMAnimeStudio {
         const cacheOrig = () => {
           if (!origImages.has(m)) {
             origImages.set(m, {
-              map: m.map || null,
-              img: m.map?.image || null,
+              map: m.map || null, img: m.map?.image || null,
               color: m.color ? m.color.clone() : new THREE.Color(1, 1, 1),
               shadeColor: m.shadeColorFactor ? m.shadeColorFactor.clone() : null
             });
@@ -959,78 +1243,50 @@ export class VRMAnimeStudio {
     for (const k of Object.keys(mats)) mats[k] = [...new Set(mats[k])];
 
     const morphBindings = faceMeshes.map((mesh) => {
-      const dict = mesh.morphTargetDictionary || {};
-      const byShort = {};
-      for (const [k, idx] of Object.entries(dict)) {
-        byShort[k.includes('.') ? k.split('.').pop() : k] = idx;
-      }
+      const dict = mesh.morphTargetDictionary || {}, byShort = {};
+      for (const [k, idx] of Object.entries(dict)) byShort[k.includes('.') ? k.split('.').pop() : k] = idx;
       return { mesh, byShort };
     });
 
     return { id, vrm, headPos, headgear, costume, faceMeshes, faceAttrs: [...faceAttrs.values()], mats, origImages, grayTextures, lm, morphBindings };
   }
 
-  // ---------- 1. True 3D Real-Time Facial Vertex Sculpting ----------
   applyFaceVertexSculpting() {
-    const e = this.currentEntry;
-    if (!e) return;
-    const p = this.params;
-    const lm = e.lm;
-    const dVec = new THREE.Vector3();
-
-    const fw = p.faceWidth - 1.0;
-    const cs = p.chinSharp - 1.0;
-    const cf = p.cheekFull - 1.0;
-    const eScale = p.eyeSize - 1.0;
-    const eSpace = (p.eyeSpacing - 1.0) * 0.055;
-    const eTilt = p.eyeTilt * 0.55;
-    const bY = p.browY * 0.022;
-    const bTilt = p.browTilt * 0.45;
-    const nH = (p.noseHeight - 1.0) * 0.018;
-    const nTip = (p.noseTip - 1.0) * 0.016;
-    const nSz = p.noseSize - 1.0;
-    const mScale = p.mouthSize - 1.0;
-    const mY = p.mouthY * 0.018;
+    const e = this.currentEntry; if (!e) return;
+    const p = this.params, lm = e.lm, dVec = new THREE.Vector3();
+    const fw = p.faceWidth - 1.0, cs = p.chinSharp - 1.0, cf = p.cheekFull - 1.0;
+    const eScale = p.eyeSize - 1.0, eSpace = (p.eyeSpacing - 1.0) * 0.055, eTilt = p.eyeTilt * 0.55;
+    const bY = p.browY * 0.022, bTilt = p.browTilt * 0.45;
+    const nH = (p.noseHeight - 1.0) * 0.018, nTip = (p.noseTip - 1.0) * 0.016, nSz = p.noseSize - 1.0;
+    const mScale = p.mouthSize - 1.0, mY = p.mouthY * 0.018;
 
     for (const item of e.faceAttrs) {
       const { attr, basePos, worldRel, toLocalRot } = item;
-      const arr = attr.array;
-      const n = attr.count;
-
+      const arr = attr.array, n = attr.count;
       for (let i = 0; i < n; i++) {
-        const i3 = i * 3;
-        const x = worldRel[i3], y = worldRel[i3 + 1], z = worldRel[i3 + 2];
+        const i3 = i * 3, x = worldRel[i3], y = worldRel[i3 + 1], z = worldRel[i3 + 2];
         let dx = 0, dy = 0, dz = 0;
         const absX = Math.abs(x), sgnX = x >= 0 ? 1 : -1;
-
-        if (Math.abs(fw) > 0.001 && y < lm.browCY + 0.03) {
-          const wMask = Math.exp(-Math.pow((y - (lm.mouthCY + 0.022)) / 0.068, 2));
-          dx += x * fw * 0.65 * wMask;
-        }
+        if (Math.abs(fw) > 0.001 && y < lm.browCY + 0.03) dx += x * fw * 0.65 * Math.exp(-Math.pow((y - (lm.mouthCY + 0.022)) / 0.068, 2));
         if (Math.abs(cs) > 0.001 && y < lm.mouthCY + 0.01) {
           const tChin = Math.max(0, Math.min(1, (lm.mouthCY + 0.01 - y) / 0.052));
-          const cCenter = Math.exp(-Math.pow(absX / 0.048, 2));
-          dy -= cs * 0.016 * tChin * cCenter;
+          dy -= cs * 0.016 * tChin * Math.exp(-Math.pow(absX / 0.048, 2));
           dx -= x * cs * 0.28 * tChin;
         }
         if (Math.abs(cf) > 0.001 && z > 0.01) {
           const ckM = Math.exp(-Math.pow((absX - 0.054) / 0.028, 2)) * Math.exp(-Math.pow((y - (lm.mouthCY + 0.024)) / 0.030, 2));
-          dx += sgnX * cf * 0.016 * ckM;
-          dz += cf * 0.010 * ckM;
+          dx += sgnX * cf * 0.016 * ckM; dz += cf * 0.010 * ckM;
         }
         if ((Math.abs(eScale) > 0.001 || Math.abs(eSpace) > 0.0005 || Math.abs(eTilt) > 0.001) && z > 0.022) {
           const ex = x - sgnX * lm.eyeCX, ey = y - lm.eyeCY;
           const eDistSq = (ex * ex) / (0.030 * 0.030) + (ey * ey) / (0.023 * 0.023);
           if (eDistSq < 4.5) {
             const eMask = Math.exp(-eDistSq * 0.92);
-            dx += ex * eScale * 0.72 * eMask;
+            dx += ex * eScale * 0.72 * eMask + sgnX * eSpace * eMask;
             dy += ey * eScale * 0.85 * eMask;
-            dx += sgnX * eSpace * eMask;
             if (Math.abs(eTilt) > 0.001) {
-              const ang = sgnX * eTilt * eMask;
-              const ca = Math.cos(ang), sa = Math.sin(ang);
-              dx += (ex * (ca - 1) - ey * sa);
-              dy += (ex * sa + ey * (ca - 1));
+              const ang = sgnX * eTilt * eMask, ca = Math.cos(ang), sa = Math.sin(ang);
+              dx += (ex * (ca - 1) - ey * sa); dy += (ex * sa + ey * (ca - 1));
             }
           }
         }
@@ -1045,19 +1301,15 @@ export class VRMAnimeStudio {
           const nxM = Math.exp(-Math.pow(absX / 0.012, 2));
           const bridgeM = Math.exp(-Math.pow((y - (lm.noseCY + 0.008)) / 0.015, 2)) * nxM;
           const tipM = Math.exp(-Math.pow((y - (lm.noseCY - 0.004)) / 0.009, 2)) * Math.exp(-Math.pow(absX / 0.010, 2));
-          dz += nH * bridgeM + nTip * 0.95 * tipM;
-          dy += nTip * 0.42 * tipM;
-          dx += x * nSz * 0.45 * (bridgeM * 0.5 + tipM);
+          dz += nH * bridgeM + nTip * 0.95 * tipM; dy += nTip * 0.42 * tipM; dx += x * nSz * 0.45 * (bridgeM * 0.5 + tipM);
         }
         if ((Math.abs(mScale) > 0.001 || Math.abs(mY) > 0.0004) && z > 0.032 && absX < 0.040) {
           const my = y - lm.mouthCY;
           if (Math.abs(my) < 0.024) {
             const mMask = Math.exp(-Math.pow(absX / 0.026, 2)) * Math.exp(-Math.pow(my / 0.014, 2));
-            dx += x * mScale * 0.65 * mMask;
-            dy += my * mScale * 0.55 * mMask + mY * mMask;
+            dx += x * mScale * 0.65 * mMask; dy += my * mScale * 0.55 * mMask + mY * mMask;
           }
         }
-
         if (dx !== 0 || dy !== 0 || dz !== 0) {
           dVec.set(dx, dy, dz).applyMatrix3(toLocalRot);
           arr[i3] = basePos[i3] + dVec.x; arr[i3 + 1] = basePos[i3 + 1] + dVec.y; arr[i3 + 2] = basePos[i3 + 2] + dVec.z;
@@ -1069,15 +1321,10 @@ export class VRMAnimeStudio {
     }
   }
 
-  // ---------- 2. Native VRoid Morph Targets + Live Studio Expression Audition ----------
   applyVrmExpressions(blink = 0, exprOverride = null) {
-    const e = this.currentEntry;
-    if (!e) return;
-    const p = this.params;
-    const expr = exprOverride || this.expressionMode || 'neutral';
+    const e = this.currentEntry; if (!e) return;
+    const p = this.params, expr = exprOverride || this.expressionMode || 'neutral';
     const weights = {};
-
-    // Base sculpted feature style
     if (p.eyeStyle === 1) weights.Fcl_EYE_Angry = 0.34;
     else if (p.eyeStyle === 2) weights.Fcl_EYE_Sorrow = 0.36;
     else if (p.eyeStyle === 3) { weights.Fcl_EYE_Fun = 0.34; weights.Fcl_EYE_Angry = 0.14; }
@@ -1096,20 +1343,12 @@ export class VRMAnimeStudio {
     if (p.mouthSize < 0.95) weights.Fcl_MTH_Small = Math.max(weights.Fcl_MTH_Small || 0, (1.0 - p.mouthSize) * 1.8);
     else if (p.mouthSize > 1.05) weights.Fcl_MTH_Large = Math.max(weights.Fcl_MTH_Large || 0, (p.mouthSize - 1.0) * 1.8);
 
-    // Live Expression Audition Overlay!
-    if (expr === 'happy') {
-      weights.Fcl_EYE_Joy = 0.88; weights.Fcl_MTH_Joy = 0.82; weights.Fcl_BRW_Fun = 0.65;
-    } else if (expr === 'smug') {
-      weights.Fcl_EYE_Fun = 0.55; weights.Fcl_BRW_Angry = 0.45; weights.Fcl_MTH_Up = 0.72; weights.Fcl_MTH_SkinFung = 0.90;
-    } else if (expr === 'wink') {
-      weights.Fcl_EYE_Close_L = 0.98; weights.Fcl_EYE_Fun = 0.32; weights.Fcl_MTH_Fun = 0.75; weights.Fcl_BRW_Joy = 0.45;
-    } else if (expr === 'surprised') {
-      weights.Fcl_EYE_Surprised = 0.92; weights.Fcl_BRW_Surprised = 0.85; weights.Fcl_MTH_O = 0.72;
-    } else if (expr === 'battle') {
-      weights.Fcl_EYE_Angry = 0.75; weights.Fcl_BRW_Angry = 0.95; weights.Fcl_MTH_A = 0.62; weights.Fcl_MTH_Angry = 0.55;
-    } else if (blink > 0.02) {
-      weights.Fcl_EYE_Close = blink;
-    }
+    if (expr === 'happy') { weights.Fcl_EYE_Joy = 0.88; weights.Fcl_MTH_Joy = 0.82; weights.Fcl_BRW_Fun = 0.65; }
+    else if (expr === 'smug') { weights.Fcl_EYE_Fun = 0.55; weights.Fcl_BRW_Angry = 0.45; weights.Fcl_MTH_Up = 0.72; weights.Fcl_MTH_SkinFung = 0.90; }
+    else if (expr === 'wink') { weights.Fcl_EYE_Close_L = 0.98; weights.Fcl_EYE_Fun = 0.32; weights.Fcl_MTH_Fun = 0.75; weights.Fcl_BRW_Joy = 0.45; }
+    else if (expr === 'surprised') { weights.Fcl_EYE_Surprised = 0.92; weights.Fcl_BRW_Surprised = 0.85; weights.Fcl_MTH_O = 0.72; }
+    else if (expr === 'battle') { weights.Fcl_EYE_Angry = 0.75; weights.Fcl_BRW_Angry = 0.95; weights.Fcl_MTH_A = 0.62; weights.Fcl_MTH_Angry = 0.55; }
+    else if (blink > 0.02) { weights.Fcl_EYE_Close = blink; }
 
     for (const b of e.morphBindings) {
       const inf = b.mesh.morphTargetInfluences;
@@ -1122,7 +1361,6 @@ export class VRMAnimeStudio {
     }
   }
 
-  // ---------- 3. Non-Destructive MToon Recoloring + UV Makeup + Guofeng Costume Sync ----------
   _setMatColorHex(m, hex, shadeHex) {
     if (m.color && hex) m.color.set(hex);
     if (m.shadeColorFactor && shadeHex) m.shadeColorFactor.set(shadeHex);
@@ -1140,10 +1378,10 @@ export class VRMAnimeStudio {
     m.needsUpdate = true;
   }
 
-  _swapCanvasTex(m, canvas) {
+  _swapCanvasTex(m, canvas, flipY = false) {
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.flipY = false;
+    tex.flipY = flipY;
     tex.needsUpdate = true;
     const prev = m.userData._customTex;
     m.map = tex;
@@ -1154,8 +1392,7 @@ export class VRMAnimeStudio {
   }
 
   applyTexturesAndColors() {
-    const e = this.currentEntry;
-    if (!e) return;
+    const e = this.currentEntry; if (!e) return;
     const p = this.params;
     const texKey = [p.skinTone, p.blush, p.foreheadMark, p.eyeMakeup, p.lipColor, p.eyeColor, p.pupilStyle, p.pupilSize, p.hairColor, p.outfitColor, p.headgear, p.guofengSuit].join('|');
     if (texKey === this._lastTexKey) return;
@@ -1166,6 +1403,7 @@ export class VRMAnimeStudio {
     const hairCol = HAIR_COLORS[p.hairColor] || HAIR_COLORS[0];
     const outf = OUTFIT_THEMES[p.outfitColor] || OUTFIT_THEMES[0];
 
+    // A. Face & Body Skin + Live Makeup Canvas
     for (const m of e.mats.faceSkin) {
       const orig = e.origImages.get(m);
       if (orig?.img) this._swapCanvasTex(m, makeMakeupFaceCanvas(orig.img, p));
@@ -1173,15 +1411,56 @@ export class VRMAnimeStudio {
     }
     for (const m of e.mats.bodySkin) this._setMatColor(m, skin.tint, skin.shade);
 
+    // B. Gem Iris + Pupil Zoom + Pupil Motifs
     for (const m of e.mats.eyeIris) {
       const orig = e.origImages.get(m);
       if (orig?.img) this._swapCanvasTex(m, makeTintedIrisCanvas(orig.img, eyeCol, p.pupilStyle, p.pupilSize || 1.0));
       this._setMatColor(m, [1.0, 1.0, 1.0], [0.85, 0.85, 0.90]);
     }
 
+    // C. Dual-Tone Silky Ombre Hair + Angel-Ring Sheen!
     for (const m of e.mats.hair) {
       const orig = e.origImages.get(m);
       if (hairCol.keepOrig && orig) {
+        if (orig.map) { m.map = orig.map; if (m.shadeMultiplyTexture !== undefined) m.shadeMultiplyTexture = orig.map; }
+        if (m.color) m.color.copy(orig.color);
+        if (m.shadeColorFactor && orig.shadeColor) m.shadeColorFactor.copy(orig.shadeColor);
+        m.needsUpdate = true;
+      } else {
+        if (orig?.img) this._swapCanvasTex(m, makeDualToneHairCanvas(orig.img, hairCol));
+        if (m.emissive) m.emissive.set(0x000000);
+        this._setMatColorHex(m, '#ffffff', hairCol.shadeHex);
+      }
+    }
+    for (const m of e.mats.faceBrow) this._setMatColorHex(m, hairCol.brow, hairCol.brow);
+
+    // D. Hand-Painted Hanfu Brocade UV Texture on Tops & Recolored Bottoms!
+    const useGuofengPaint = (p.guofengSuit !== 0) && (!outf.keepOrig);
+    for (const m of e.mats.clothTop) {
+      const orig = e.origImages.get(m);
+      if (outf.keepOrig && orig) {
+        if (orig.map) { m.map = orig.map; if (m.shadeMultiplyTexture !== undefined) m.shadeMultiplyTexture = orig.map; }
+        if (m.color) m.color.copy(orig.color);
+        if (m.shadeColorFactor && orig.shadeColor) m.shadeColorFactor.copy(orig.shadeColor);
+        m.needsUpdate = true;
+      } else if (useGuofengPaint && (e.id === 'fox' || e.id === 'swordsman')) {
+        // Paint genuine Cross-Over Hanfu Y-Lapel, Cloud Brocade & Gilded Huiwen Cuffs directly onto VRM Top UV!
+        this._swapCanvasTex(m, makeHanfuTopCanvas(orig?.img, outf, e.id === 'swordsman'));
+        this._setMatColorHex(m, '#ffffff', outf.topB);
+      } else {
+        if (!e.grayTextures.has(m) && orig?.img) {
+          const gt = new THREE.CanvasTexture(makeGrayscaleCanvas(orig.img));
+          gt.colorSpace = THREE.SRGBColorSpace; gt.flipY = false; gt.needsUpdate = true;
+          e.grayTextures.set(m, gt);
+        }
+        const gt = e.grayTextures.get(m);
+        if (gt) { m.map = gt; if (m.shadeMultiplyTexture !== undefined) m.shadeMultiplyTexture = gt; }
+        this._setMatColorHex(m, outf.topA, outf.topB);
+      }
+    }
+    for (const m of e.mats.clothBot) {
+      const orig = e.origImages.get(m);
+      if (outf.keepOrig && orig) {
         if (orig.map) { m.map = orig.map; if (m.shadeMultiplyTexture !== undefined) m.shadeMultiplyTexture = orig.map; }
         if (m.color) m.color.copy(orig.color);
         if (m.shadeColorFactor && orig.shadeColor) m.shadeColorFactor.copy(orig.shadeColor);
@@ -1194,54 +1473,31 @@ export class VRMAnimeStudio {
         }
         const gt = e.grayTextures.get(m);
         if (gt) { m.map = gt; if (m.shadeMultiplyTexture !== undefined) m.shadeMultiplyTexture = gt; }
-        if (m.emissive) m.emissive.set(0x000000);
-        this._setMatColorHex(m, hairCol.hex, hairCol.shadeHex);
+        this._setMatColorHex(m, outf.botHex || outf.skirtB, outf.botShadeHex || '#0a121a');
       }
     }
-    for (const m of e.mats.faceBrow) this._setMatColorHex(m, hairCol.brow, hairCol.brow);
 
-    const applyCloth = (list, hex, shHex) => {
-      for (const m of list) {
-        const orig = e.origImages.get(m);
-        if (outf.keepOrig && orig) {
-          if (orig.map) { m.map = orig.map; if (m.shadeMultiplyTexture !== undefined) m.shadeMultiplyTexture = orig.map; }
-          if (m.color) m.color.copy(orig.color);
-          if (m.shadeColorFactor && orig.shadeColor) m.shadeColorFactor.copy(orig.shadeColor);
-          m.needsUpdate = true;
-        } else {
-          if (!e.grayTextures.has(m) && orig?.img) {
-            const gt = new THREE.CanvasTexture(makeGrayscaleCanvas(orig.img));
-            gt.colorSpace = THREE.SRGBColorSpace; gt.flipY = false; gt.needsUpdate = true;
-            e.grayTextures.set(m, gt);
-          }
-          const gt = e.grayTextures.get(m);
-          if (gt) { m.map = gt; if (m.shadeMultiplyTexture !== undefined) m.shadeMultiplyTexture = gt; }
-          this._setMatColorHex(m, hex, shHex);
-        }
-      }
-    };
-    applyCloth(e.mats.clothTop, outf.topHex, outf.topShadeHex);
-    applyCloth(e.mats.clothBot, outf.botHex, outf.botShadeHex);
-
-    // Sync 3D Guofeng Headgear (5 styles!)
+    // E. 3D Curved Fox Ears with Gradient Fur Texture + 4 Other Headgears!
     if (e.headgear) {
       const { foxGrp, pinGrp, crownGrp, diademGrp, outerMat } = e.headgear.userData;
       foxGrp.visible = (p.headgear === 1);
       pinGrp.visible = (p.headgear === 2);
       crownGrp.visible = (p.headgear === 3);
       diademGrp.visible = (p.headgear === 4);
-      outerMat.color.set(hairCol.hex);
+      this._swapCanvasTex(outerMat, makeFoxEarFurCanvas(hairCol), true);
+      outerMat.color.set('#ffffff');
     }
 
-    // Sync 3D Guofeng Xianxia Costume Suite (Cloud-Shoulder Mantle, Jade Waist Sash & Silk Pibo Ribbons!)
+    // F. Textured 3D Guofeng Couture Suite (Brocade Sash, Pleated Silk Over-Skirt, Luminous Silk Pibo!)
     if (e.costume) {
       const show = (p.guofengSuit !== 0);
       e.costume.chestGrp.visible = show;
       e.costume.waistGrp.visible = show;
-      e.costume.mats.mantleMat.color.set(outf.mantleHex || '#0f5f66');
-      e.costume.mats.sashMat.color.set(outf.sashHex || '#c8233a');
-      e.costume.mats.ribbonMat.color.set(outf.ribbonHex || '#38d9c0');
-      e.costume.mats.trimMat.color.set(outf.goldHex || '#f6cf5d');
+      if (e.costume.skirtMesh) e.costume.skirtMesh.visible = show;
+      this._swapCanvasTex(e.costume.mats.sashMat, makeBrocadeSashCanvas(outf), false);
+      this._swapCanvasTex(e.costume.mats.skirtMat, makePleatedSkirtCanvas(outf), false);
+      this._swapCanvasTex(e.costume.mats.ribbonMat, makePiboSilkCanvas(outf), false);
+      e.costume.mats.trimMat.color.set(outf.trim || '#f6cf5d');
     }
   }
 
@@ -1261,7 +1517,6 @@ export class VRMAnimeStudio {
   }
 
   _animatePiboAndEnv(t, showEnv) {
-    // 1. Live Wind-Billowing Celestial Pibo Silk Ribbon!
     const c = this.currentEntry?.costume;
     if (c && c.chestGrp.visible && c.piboGeo) {
       const pts = c.piboGeo.userData.basePts;
@@ -1273,28 +1528,22 @@ export class VRMAnimeStudio {
         const swayZ = Math.cos(t * 2.1 - bp.au * 3.8) * 0.032 * bp.au;
         for (let k = 0; k <= 2; k++) {
           const v = (k / 2) - 0.5;
-          pa.setXYZ(vi++, bp.x + wave * bp.sgn, bp.y + v * bp.width + wave * 0.35, bp.z + swayZ + v * bp.width * 0.35);
+          pa.setXYZ(vi++, bp.x + wave * bp.sgn, bp.y + v * bp.width + wave * 0.35, bp.z + swayZ + v * bp.width * 0.3);
         }
       }
       pa.needsUpdate = true;
     }
-
-    // 2. Studio Ambient Floating Petals + Orbiting Spirit Lantern (hidden cleanly during transparent sprite baking!)
     this.studioEnv.env.visible = showEnv;
     if (showEnv) {
       const headY = this.currentEntry?.lm?.headY || 1.38;
-      this.studioEnv.lantern.position.set(0.27 + Math.sin(t * 1.4) * 0.03, headY - 0.14 + Math.cos(t * 2.2) * 0.04, 0.08 + Math.cos(t * 1.4) * 0.03);
-      this.studioEnv.lantern.rotation.y = t * 0.7;
-      this.studioEnv.lantern.rotation.z = Math.sin(t * 2.0) * 0.06;
-      this.studioEnv.floorRing.rotation.z = t * 0.25;
-
-      const pa = this.studioEnv.ptGeo.attributes.position;
-      const seeds = this.studioEnv.pSeed;
+      this.studioEnv.lantern.position.set(0.28 + Math.sin(t * 1.4) * 0.03, headY - 0.14 + Math.cos(t * 2.2) * 0.04, 0.08 + Math.cos(t * 1.4) * 0.03);
+      this.studioEnv.lantern.rotation.y = t * 0.65;
+      this.studioEnv.lantern.rotation.z = Math.sin(t * 2.0) * 0.05;
+      this.studioEnv.floorRing.rotation.z = t * 0.18;
+      const pa = this.studioEnv.ptGeo.attributes.position, seeds = this.studioEnv.pSeed;
       for (let i = 0; i < seeds.length; i++) {
-        let py = pa.getY(i) - 0.0028;
-        if (py < 0.05) py = 2.05;
-        pa.setY(i, py);
-        pa.setX(i, pa.getX(i) + Math.sin(t * 0.9 + seeds[i]) * 0.0007);
+        let py = pa.getY(i) - 0.0028; if (py < 0.05) py = 2.05;
+        pa.setY(i, py); pa.setX(i, pa.getX(i) + Math.sin(t * 0.9 + seeds[i]) * 0.0007);
       }
       pa.needsUpdate = true;
     }
@@ -1303,16 +1552,13 @@ export class VRMAnimeStudio {
   renderFrame(dt = 0.016, overrideCam = null) {
     if (!this.currentEntry) return;
     this.time += dt;
-
     if (!overrideCam) {
       this.blinkTimer -= dt;
       if (this.blinkTimer <= 0) {
         this.blinkAmt = Math.sin(Math.min(1, (-this.blinkTimer) / 0.15) * Math.PI);
         if (-this.blinkTimer >= 0.15) { this.blinkAmt = 0; this.blinkTimer = 2.6 + Math.random() * 2.4; }
       }
-    } else {
-      this.blinkAmt = 0;
-    }
+    } else this.blinkAmt = 0;
 
     const vrm = this.currentEntry.vrm;
     const poseMode = (overrideCam && overrideCam.poseMode) ? overrideCam.poseMode : 'idle';
@@ -1322,19 +1568,14 @@ export class VRMAnimeStudio {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const cw = overrideCam ? overrideCam.w : Math.max(120, Math.round(this.canvas.clientWidth * dpr));
     const ch = overrideCam ? overrideCam.h : Math.max(120, Math.round(this.canvas.clientHeight * dpr));
-    if (this.canvas.width !== cw || this.canvas.height !== ch) {
-      this.renderer.setSize(cw, ch, false);
-    }
-    this.camera.aspect = cw / ch;
-    this.camera.updateProjectionMatrix();
+    if (this.canvas.width !== cw || this.canvas.height !== ch) this.renderer.setSize(cw, ch, false);
+    this.camera.aspect = cw / ch; this.camera.updateProjectionMatrix();
 
     const headY = this.currentEntry.lm.headY;
-    const wantDist = overrideCam ? overrideCam.dist : (this.zoomMode === 'face' ? 0.80 : 2.38);
-    const wantY    = overrideCam ? overrideCam.cy   : (this.zoomMode === 'face' ? headY + 0.085 : headY - 0.22);
-
-    if (overrideCam) {
-      this.camDist = wantDist; this.camY = wantY;
-    } else {
+    const wantDist = overrideCam ? overrideCam.dist : (this.zoomMode === 'face' ? 0.80 : 2.68);
+    const wantY    = overrideCam ? overrideCam.cy   : (this.zoomMode === 'face' ? headY + 0.085 : headY - 0.32);
+    if (overrideCam) { this.camDist = wantDist; this.camY = wantY; }
+    else {
       this.camDist += (wantDist - this.camDist) * Math.min(1, dt * 8);
       this.camY    += (wantY - this.camY) * Math.min(1, dt * 8);
       this.yaw     += (this.targetYaw - this.yaw) * Math.min(1, dt * 10);
@@ -1348,12 +1589,10 @@ export class VRMAnimeStudio {
     this.camera.lookAt(0, this.camY, 0);
 
     vrm.update(Math.min(0.033, Math.max(0.008, dt)));
-    // Apply custom VRoid facial morph targets AFTER vrm.update so expressionManager never resets them!
     this.applyVrmExpressions(this.blinkAmt, overrideCam?.exprOverride || null);
     this.renderer.render(this.scene, this.camera);
   }
 
-  // Bake 4 Animated 3D Action Poses (run0, run1, jump, slash) + Smiling HUD Portrait!
   bakeSprites() {
     if (!this.currentEntry) return { actionDataUrl: '', portraitDataUrl: '', run0: '', run1: '', jump: '', slash: '' };
     const prevW = this.canvas.width, prevH = this.canvas.height;

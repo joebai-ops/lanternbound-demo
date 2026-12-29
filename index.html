@@ -278,6 +278,10 @@
       border-right: 1.5px solid rgba(217, 164, 65, 0.35);
       display: flex; align-items: center; justify-content: center;
     }
+    .c3d-bg-art {
+      position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px);
+      object-fit: cover; opacity: 0.26; filter: blur(2.2px) saturate(1.15); pointer-events: none; z-index: 0;
+    }
     .c3d-halo {
       position: absolute; width: 250px; height: 250px; border-radius: 999px; pointer-events: none;
       border: 1.5px dashed rgba(253, 230, 138, 0.32);
@@ -570,6 +574,7 @@
     <div id="creatorOverlay">
       <div class="c3d-shell">
         <div class="c3d-stage" id="c3dStage">
+          <img class="c3d-bg-art" id="c3dBgArt" src="" alt="" />
           <div class="c3d-halo"></div>
           <div class="c3d-pedestal"></div>
           <div class="c3d-stage-head">
@@ -2169,19 +2174,41 @@
         const jx = pf.state === 'shaking' ? (Math.random() - 0.5) * 6 : 0;
         const jy = pf.state === 'shaking' ? (Math.random() - 0.5) * 4 : 0;
         ctx.save(); ctx.translate(jx, jy);
-        // Bamboo-lacquer timber planks with silk lashings & real hand-painted glowing lanterns!
-        const bg = ctx.createLinearGradient(pf.x, pf.y, pf.x, pf.y + 20);
-        bg.addColorStop(0, pf.state === 'shaking' ? '#e11d48' : '#b45309');
-        bg.addColorStop(1, pf.state === 'shaking' ? '#881337' : '#451a03');
+        // Painterly Carved Crimson-Lacquer Timber Suspension Bridge with Gilded Cloud End-Caps & Lantern Tassels!
+        const bg = ctx.createLinearGradient(pf.x, pf.y - 3, pf.x, pf.y + 20);
+        bg.addColorStop(0, pf.state === 'shaking' ? '#f43f5e' : '#c2591e');
+        bg.addColorStop(0.55, pf.state === 'shaking' ? '#9f1239' : '#7c2d12');
+        bg.addColorStop(1, '#2b0f08');
         ctx.fillStyle = bg; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
-        roundRect(ctx, pf.x, pf.y, pf.w, 17, 5); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.6;
-        for (let px = pf.x + 24; px < pf.x + pf.w - 12; px += 24) {
-          ctx.beginPath(); ctx.moveTo(px, pf.y + 1); ctx.lineTo(px, pf.y + 16); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(pf.x - 10, pf.y - 4);
+        ctx.quadraticCurveTo(pf.x + pf.w * 0.5, pf.y + 2, pf.x + pf.w + 10, pf.y - 4);
+        ctx.lineTo(pf.x + pf.w + 6, pf.y + 15);
+        ctx.quadraticCurveTo(pf.x + pf.w * 0.5, pf.y + 21, pf.x - 6, pf.y + 15);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Top warm wood sheen & gold rail trim
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pf.x - 8, pf.y - 2);
+        ctx.quadraticCurveTo(pf.x + pf.w * 0.5, pf.y + 4, pf.x + pf.w + 8, pf.y - 2);
+        ctx.stroke();
+        // Braided hemp rope lashings across timber planks
+        ctx.strokeStyle = '#eab308'; ctx.lineWidth = 2.2;
+        for (let px = pf.x + 22; px < pf.x + pf.w - 14; px += 26) {
+          ctx.beginPath(); ctx.moveTo(px - 2, pf.y + 1); ctx.lineTo(px + 2, pf.y + 16); ctx.stroke();
         }
+        // Ornate gold end-studs
+        ctx.fillStyle = '#fde047'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+        for (const ex of [pf.x - 5, pf.x + pf.w + 5]) {
+          ctx.beginPath(); ctx.arc(ex, pf.y + 5, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        // Swaying hand-painted lanterns + crimson silk tassels beneath bridge
         for (const lx of [pf.x + 26, pf.x + pf.w - 26]) {
-          drawGlow(GLOW.amber, lx, pf.y + 28, 24, 0.85);
-          if (IMG.itemLantern) ctx.drawImage(IMG.itemLantern, lx - 13, pf.y + 13, 26, 26);
+          const sw = Math.sin(time * 3.4 + lx * 0.04) * 3.5;
+          drawGlow(GLOW.amber, lx + sw, pf.y + 30, 26, 0.88);
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(lx + sw, pf.y + 38); ctx.lineTo(lx + sw * 1.4, pf.y + 50); ctx.stroke();
+          if (IMG.itemLantern) ctx.drawImage(IMG.itemLantern, lx + sw - 13, pf.y + 14, 26, 26);
         }
         ctx.restore();
         continue;
@@ -2496,6 +2523,15 @@
       ctx.beginPath(); ctx.arc(player.x, player.y, 32 + Math.sin(time * 5) * 2, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
+
+    // Soft Ground Contact Shadow & Subtle Spirit Rim Aura around 3D Hero!
+    if (player.onGround) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(6, 16, 22, 0.42)';
+      ctx.beginPath(); ctx.ellipse(player.x, player.y + 24, 24, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    drawGlow(GLOW.gold, player.x, player.y - 12, 42, 0.24);
 
     ctx.save();
     if (player.invuln > 0 && Math.floor(time * 18) % 2 === 0) ctx.globalAlpha = 0.45;
@@ -3430,8 +3466,8 @@
       if (!studio3d) return;
       studio3d.setZoom(zoom); studio3d.yaw = studio3d.targetYaw = yaw; studio3d.pitch = studio3d.targetPitch = pitch;
       const headY = studio3d.currentEntry?.lm?.headY || 1.38;
-      studio3d.camDist = zoom === 'face' ? 0.80 : 2.32;
-      studio3d.camY = zoom === 'face' ? headY + 0.085 : headY - 0.19;
+      studio3d.camDist = zoom === 'face' ? 0.80 : 2.68;
+      studio3d.camY = zoom === 'face' ? headY + 0.085 : headY - 0.32;
       studio3d.renderFrame(0.016); syncCamButtons();
     },
     switchPreset: async (id) => {
@@ -3484,6 +3520,8 @@
       if (txt) txt.textContent = `展开九州三卷水墨长卷… ${Math.round(p * 100)}%`;
     });
     assetsReady = true;
+    const c3dBg = document.getElementById('c3dBgArt');
+    if (c3dBg && RAW_ASSETS?.bgTitle?.dataUrl) c3dBg.src = RAW_ASSETS.bgTitle.dataUrl;
     await waitForAnime3D();
     // Open Start-of-Game VRM 3D Anime Character Creator immediately!
     openCreator();
