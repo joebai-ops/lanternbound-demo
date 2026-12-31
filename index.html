@@ -300,8 +300,36 @@
     }
     canvas#anime3dCanvas:active { cursor: grabbing; }
     .c3d-stage-head {
-      position: absolute; top: 10px; left: 12px; right: 12px; z-index: 4; pointer-events: none;
+      position: absolute; top: 10px; left: 12px; right: 12px; z-index: 5; pointer-events: none;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .c3d-mood-bar {
+      pointer-events: auto; display: flex; align-items: center; gap: 3px; padding: 2px 4px; border-radius: 999px;
+      background: rgba(8, 22, 28, 0.82); border: 1px solid rgba(253, 230, 138, 0.45);
+    }
+    .c3d-mood-btn {
+      padding: 2.5px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; cursor: pointer;
+      border: 1px solid transparent; background: transparent; color: #cbd5e1; white-space: nowrap;
+    }
+    .c3d-mood-btn.active { background: rgba(15, 118, 110, 0.86); border-color: #5eead4; color: #f0fdfa; }
+    .c3d-chip.locked { border-style: dashed; border-color: rgba(251, 191, 36, 0.45); color: #fcd34d; }
+    .c3d-swatch.locked { box-shadow: 0 0 0 1.5px rgba(251, 191, 36, 0.65); }
+    .c3d-foot-btn {
+      padding: 10px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      border: 1.5px solid rgba(253, 230, 138, 0.55); background: rgba(15, 38, 46, 0.92); color: #fef08a;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .c3d-foot-btn:active { transform: scale(0.95); }
+    #posterOverlay .modal-card { max-width: 420px; padding: 12px 14px; }
+    #posterPreviewImg {
+      width: auto; max-width: 100%; max-height: 62dvh; margin: 0 auto; display: block;
+      border-radius: 10px; border: 1.5px solid rgba(253, 230, 138, 0.55); box-shadow: 0 12px 32px rgba(0,0,0,0.7);
+    }
+    .code-box {
+      width: 100%; min-height: 66px; padding: 8px 10px; border-radius: 10px; resize: none;
+      background: rgba(6, 16, 22, 0.92); border: 1.5px solid rgba(94, 234, 212, 0.48);
+      color: #fef08a; font-family: monospace; font-size: 11px; line-height: 1.4;
+      user-select: text; -webkit-user-select: text;
     }
     .c3d-badge {
       padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
@@ -461,6 +489,7 @@
       .c3d-sec { padding: 6px 8px; gap: 4px; }
       .c3d-foot { padding: 5px 10px; }
       .c3d-foot .btn-primary { padding: 7px 10px; font-size: 12px; }
+      .c3d-foot-btn { padding: 7px 8px; font-size: 10.5px; }
     }
   </style>
 </head>
@@ -578,8 +607,12 @@
           <div class="c3d-halo"></div>
           <div class="c3d-pedestal"></div>
           <div class="c3d-stage-head">
-            <span class="c3d-badge">✦ VRM 二次元 3D 捏脸</span>
-            <span class="c3d-orbit-hint">拖曳 360° 旋转</span>
+            <span class="c3d-badge">✦ VRM 3D 捏脸</span>
+            <div class="c3d-mood-bar" id="c3dMoodBar">
+              <button class="c3d-mood-btn active" data-mood="0" type="button">江南</button>
+              <button class="c3d-mood-btn" data-mood="1" type="button">敦煌</button>
+              <button class="c3d-mood-btn" data-mood="2" type="button">长安</button>
+            </div>
           </div>
           <div class="c3d-loading" id="c3dLoading">加载 3D 二次元模型…</div>
           <canvas id="anime3dCanvas"></canvas>
@@ -620,9 +653,38 @@
           </div>
           <div class="c3d-body" id="c3dBody"></div>
           <div class="c3d-foot">
-            <button class="btn-primary" id="c3dBtnConfirm" type="button">✦ 确认 3D 形象 · 启程闯关 →</button>
+            <button class="c3d-foot-btn" id="c3dBtnCode" type="button">捏脸码</button>
+            <button class="c3d-foot-btn" id="c3dBtnPoster" type="button">定妆海报</button>
+            <button class="btn-primary" id="c3dBtnConfirm" type="button">✦ 确认形象 · 启程 →</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- High-Res 720x1280 3D Guofeng Character Poster Modal -->
+    <div class="overlay" id="posterOverlay" style="z-index:55;">
+      <div class="modal-card">
+        <div style="font-size:17px;font-weight:900;font-family:serif;color:#fef08a;">✦ 3D 渡灯使 · 典藏定妆海报</div>
+        <img id="posterPreviewImg" src="" alt="3D Guofeng Poster" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <a class="btn-primary" id="btnDownloadPoster" download="lanternbound_3d_poster.png" style="text-decoration:none;text-align:center;">保存高清海报 PNG</a>
+          <button class="btn-teal" id="btnCopyCodeFromPoster" type="button">复制同款捏脸码</button>
+        </div>
+        <button class="btn-ghost" id="btnClosePoster" type="button">返回捏脸台</button>
+      </div>
+    </div>
+
+    <!-- Shareable Face Code Modal (LB3D-...) -->
+    <div class="overlay" id="codeOverlay" style="z-index:55;">
+      <div class="modal-card" style="max-width:420px;">
+        <div style="font-size:17px;font-weight:900;font-family:serif;color:#fef08a;">✦ 3D 捏脸码 · 分享与一键导入</div>
+        <div style="font-size:11px;color:#99f6e4;">复制下方捏脸码分享好友，或粘贴他人捏脸码一键复刻造型</div>
+        <textarea class="code-box" id="faceCodeInput" placeholder="LB3D-..."></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-teal" id="btnCopyFaceCode" type="button">复制当前捏脸码</button>
+          <button class="btn-primary" id="btnApplyFaceCode" type="button">导入并应用造型</button>
+        </div>
+        <button class="btn-ghost" id="btnCloseCode" type="button">返回</button>
       </div>
     </div>
   </div>
@@ -802,14 +864,42 @@
   ];
 
   const STORAGE_KEY = 'lanternbound_v2_save';
-  let saveData = { unlockedSkins: ['cinnabar'], equippedSkin: 'cinnabar', hero: 'fox', cleared: [], bestTimes: {}, anime3d: null };
+  const RELIC_INFO = {
+    tail:   { id: 'tail',   name: '九尾灵狐尾', hint: '一卷秘匣/Boss解锁', chap: 0 },
+    hetero: { id: 'hetero', name: '异色双瞳',   hint: '二卷秘匣/Boss解锁', chap: 1 },
+    crane:  { id: 'crane',  name: '仙鹤琉璃冠', hint: '三卷秘匣/Boss解锁', chap: 2 }
+  };
+  let saveData = {
+    unlockedSkins: ['cinnabar'], equippedSkin: 'cinnabar', hero: 'fox',
+    cleared: [], bestTimes: {}, anime3d: null,
+    hasConfirmed3D: false, unlockedRelics: []
+  };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      saveData = { ...saveData, ...p, unlockedSkins: Array.isArray(p.unlockedSkins) ? p.unlockedSkins : ['cinnabar'], cleared: Array.isArray(p.cleared) ? p.cleared : [] };
+      saveData = {
+        ...saveData, ...p,
+        unlockedSkins: Array.isArray(p.unlockedSkins) ? p.unlockedSkins : ['cinnabar'],
+        cleared: Array.isArray(p.cleared) ? p.cleared : [],
+        unlockedRelics: Array.isArray(p.unlockedRelics) ? p.unlockedRelics : []
+      };
     }
   } catch {}
+  function hasRelic(id) { return saveData.unlockedRelics.includes(id); }
+  function unlockRelic(id, silent = false) {
+    const meta = RELIC_INFO[id];
+    if (!meta) return false;
+    if (saveData.unlockedRelics.includes(id)) return false;
+    saveData.unlockedRelics.push(id);
+    persistSave();
+    if (!silent) {
+      sfx.letterRip();
+      showToast(`✦ 解锁 3D 秘宝【${meta.name}】！可随时前往 3D 捏脸穿戴`);
+      showSubtitle(`✦ 寻获古灯秘匣！永久解锁 3D 专属外观【${meta.name}】！`, 4.2);
+    }
+    return true;
+  }
   let customHeroPortraitUrl = '';
   function persistSave() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {}
@@ -914,6 +1004,7 @@
   let stateBeforePause = 'playing';
   let time = 0, runTime = 0, hitstop = 0, shake = 0, camX = 0, camZoom = 1;
   let inkFlashTimer = 0, inkSealText = '';
+  let parryCutInTimer = 0, parryCutInLabel = '一 閃 弹 反';
   let subtitle = { text: '', timer: 0 };
   let speedBoostTimer = 0, chimesLit = 0, shells = 0;
   let ownedPerks = new Set();
@@ -936,7 +1027,7 @@
   }));
 
   let particles = [], afterimages = [], slashArcs = [], floatingTexts = [], lightningBolts = [];
-  let platforms = [], lanterns = [], windZones = [], chimes = [], drums = [], scenicProps = [], checkpoint = null;
+  let platforms = [], lanterns = [], windZones = [], chimes = [], drums = [], scenicProps = [], checkpoint = null, relicChests = [];
   let enemies = [], enemyOrbs = [], coins = [], boss = null;
 
   const player = {
@@ -970,7 +1061,7 @@
     const ch = curChap();
     const AX = ch.bossArenaX;
     enemyOrbs = [];
-    platforms = []; lanterns = []; windZones = []; chimes = []; drums = []; scenicProps = []; enemies = []; coins = [];
+    platforms = []; lanterns = []; windZones = []; chimes = []; drums = []; scenicProps = []; enemies = []; coins = []; relicChests = [];
 
     if (ch.id === 0) {
       // ===== CHAPTER 1: 翠谷渡灯津 (Emerald Valley + Cherry Trees + Waterwheels + Spring Drums) =====
@@ -1184,6 +1275,15 @@
       ];
     }
 
+    // Hidden Ancient Lantern Relic Chest (古灯秘匣 — 1 per chapter on exciting high route!)
+    const RELIC_SPAWNS = [
+      { id: 'tail',   x: 2595, y: 152 },
+      { id: 'hetero', x: 3440, y: 146 },
+      { id: 'crane',  x: 3630, y: 152 }
+    ];
+    const rs = RELIC_SPAWNS[ch.id];
+    if (rs) relicChests.push({ id: rs.id, name: RELIC_INFO[rs.id].name, x: rs.x, y: rs.y, taken: hasRelic(rs.id) });
+
     // Golden Lantern Coins arcing gracefully across every chapter!
     const count = 22;
     const span = AX - 520;
@@ -1205,7 +1305,7 @@
     document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open'));
     buildLevel();
     particles = []; afterimages = []; slashArcs = []; floatingTexts = []; lightningBolts = []; enemyOrbs = [];
-    chimesLit = 0; speedBoostTimer = 0; hitstop = 0; shake = 0; camZoom = 1; inkFlashTimer = 0;
+    chimesLit = 0; speedBoostTimer = 0; hitstop = 0; shake = 0; camZoom = 1; inkFlashTimer = 0; parryCutInTimer = 0;
 
     player.hp = player.maxHp;
     player.shield = ownedPerks.has('lotus') ? 1 : 0;
@@ -1310,6 +1410,7 @@
       boss.hurtFlash = 0.45;
       hitstop = 0.13; shake = 14; camZoom = 1.11;
       inkFlashTimer = 0.34; inkSealText = '破';
+      parryCutInTimer = 0.72; parryCutInLabel = boss.phase === 2 ? '连 閃 破 阵 !' : '一 閃 弹 反 !';
       player.invuln = 0.78; player.combo += 3; player.comboTimer = 4.2;
       if (ownedPerks.has('lotus') && player.hp < player.maxHp) {
         player.hp++; addFloatText(player.x, player.y - 68, '青莲回灯 +1', '#34d399');
@@ -1401,6 +1502,9 @@
       }
     }
     for (const c of chimes) if (!c.hit && Math.hypot(c.x - sx, c.y - sy) < 98) ringChime(c);
+    for (const rc of relicChests) {
+      if (!rc.taken && Math.hypot(rc.x - sx, rc.y - sy) < 95) collectRelicChest(rc);
+    }
     if (state === 'boss' && boss) {
       if (Math.hypot(boss.x - sx, boss.y - sy) < 134) {
         boss.hp = Math.max(0, boss.hp - dmg); boss.hurtFlash = 0.22; hitstop = 0.04; shake = 6;
@@ -1416,6 +1520,14 @@
         }
       }
     }
+  }
+
+  function collectRelicChest(rc) {
+    if (!rc || rc.taken) return;
+    rc.taken = true; shells += 35;
+    spawnParticles(rc.x, rc.y, 34, '#fde047', 260, 4.5);
+    addFloatText(rc.x, rc.y - 42, `✦ 古灯秘匣 · ${rc.name}!`, '#fde047', true);
+    unlockRelic(rc.id, false);
   }
 
   function ringChime(c) {
@@ -1456,6 +1568,8 @@
     }
     if (boss.hp <= 0) {
       const ch = curChap();
+      const chapRelic = ['tail', 'hetero', 'crane'][ch.id];
+      if (chapRelic) unlockRelic(chapRelic, false);
       if (!saveData.cleared.includes(ch.id)) saveData.cleared.push(ch.id);
       if (!saveData.bestTimes[ch.id] || runTime < saveData.bestTimes[ch.id]) saveData.bestTimes[ch.id] = runTime;
       const locked = SKINS.filter(s => !saveData.unlockedSkins.includes(s.id));
@@ -1497,6 +1611,7 @@
     if (subtitle.timer > 0) subtitle.timer -= dt;
     if (shake > 0) shake = Math.max(0, shake - dt * 38);
     if (inkFlashTimer > 0) inkFlashTimer = Math.max(0, inkFlashTimer - dt);
+    if (parryCutInTimer > 0) parryCutInTimer = Math.max(0, parryCutInTimer - dt);
     camZoom += (1 - camZoom) * Math.min(1, dt * 6);
     if (letterState.burst > 0) letterState.burst = Math.max(0, letterState.burst - dt * 1.4);
 
@@ -1729,6 +1844,9 @@
       }
     }
     for (const c of chimes) if (!c.hit && Math.hypot(c.x - player.x, c.y - player.y) < 56) ringChime(c);
+    for (const rc of relicChests) {
+      if (!rc.taken && Math.hypot(rc.x - player.x, rc.y - player.y) < 58) collectRelicChest(rc);
+    }
 
     for (const e of enemies) {
       if (!e.alive) continue;
@@ -1900,6 +2018,7 @@
     drawCheckpointShrine();
     drawSpringDrums();
     drawCoins();
+    drawRelicChests();
     drawChimes();
     drawLanternTalismans();
     drawEnemies();
@@ -1919,6 +2038,7 @@
     drawCinematicVignette();
 
     if (inkFlashTimer > 0) drawInkFlash();
+    if (parryCutInTimer > 0) drawParryCutIn();
     drawTidepostHud();
     if (state === 'letter') drawLetterOverlay();
     if (state === 'victory') drawVictoryOverlay();
@@ -2316,6 +2436,36 @@
     }
   }
 
+  function drawRelicChests() {
+    for (const rc of relicChests) {
+      if (rc.taken || rc.x < camX - 100 || rc.x > camX + W + 100) continue;
+      const y = rc.y + Math.sin(time * 2.8) * 6;
+      // Shimmering Golden Sky Pillar + Jade Aura Beacon
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const beamG = ctx.createLinearGradient(rc.x, y - 90, rc.x, y + 60);
+      beamG.addColorStop(0, 'rgba(254, 240, 138, 0)');
+      beamG.addColorStop(0.5, 'rgba(254, 240, 138, 0.34)');
+      beamG.addColorStop(1, 'rgba(94, 234, 212, 0)');
+      ctx.fillStyle = beamG; ctx.fillRect(rc.x - 18, y - 90, 36, 150);
+      ctx.restore();
+      drawGlow(GLOW.gold, rc.x, y, 48 + Math.sin(time * 6) * 5, 0.92);
+      // Ornate Crimson-Gold Palace Relic Box
+      ctx.save(); ctx.translate(rc.x, y);
+      const cg = ctx.createLinearGradient(-18, -16, 18, 16);
+      cg.addColorStop(0, '#be123c'); cg.addColorStop(1, '#5c0720');
+      ctx.fillStyle = cg; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.4;
+      roundRect(ctx, -18, -13, 36, 26, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.fillRect(-18, -3, 36, 4.5);
+      ctx.fillStyle = '#2dd4bf'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0, -1, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.font = 'bold 11px serif';
+      ctx.fillStyle = INK; ctx.fillText(`✦ 古灯秘匣 · ${rc.name}`, 1, -21);
+      ctx.fillStyle = '#fef08a'; ctx.fillText(`✦ 古灯秘匣 · ${rc.name}`, 0, -22);
+      ctx.restore();
+    }
+  }
+
   function drawChimes() {
     for (const c of chimes) {
       if (c.x < camX - 80 || c.x > camX + W + 80) continue;
@@ -2546,8 +2696,12 @@
     let customPoseIm = IMG.customHeroAction;
     if (IMG.customHeroRun0 && IMG.customHeroRun0.complete) {
       if (player.slashTimer > 0 && IMG.customHeroSlash) customPoseIm = IMG.customHeroSlash;
-      else if (!player.onGround && IMG.customHeroJump) customPoseIm = IMG.customHeroJump;
-      else customPoseIm = (Math.sin(player.runCycle * 1.15) >= 0) ? IMG.customHeroRun0 : (IMG.customHeroRun1 || IMG.customHeroRun0);
+      else if (player.grapple.active && IMG.customHeroGrapple) customPoseIm = IMG.customHeroGrapple;
+      else if (!player.onGround && IMG.customHeroGlide) customPoseIm = IMG.customHeroGlide;
+      else {
+        const frames = [IMG.customHeroRun0, IMG.customHeroRun1, IMG.customHeroRun2, IMG.customHeroRun3].filter(im => im && im.complete);
+        customPoseIm = frames.length ? frames[Math.floor((player.runCycle * 1.45) % frames.length)] : IMG.customHeroRun0;
+      }
     }
     if (customPoseIm && customPoseIm.complete) {
       ctx.drawImage(customPoseIm, -48, -68, 96, 96);
@@ -2689,10 +2843,69 @@
     ctx.save(); ctx.globalAlpha = a * 0.88;
     ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 12 * a;
     ctx.beginPath(); ctx.moveTo(110, H - 85); ctx.lineTo(W - 85, 90); ctx.stroke();
-    ctx.translate(W / 2, H / 2 - 36);
-    ctx.fillStyle = 'rgba(185, 28, 28, 0.92)'; roundRect(ctx, -38, -38, 76, 76, 10); ctx.fill();
+    if (parryCutInTimer <= 0) {
+      ctx.translate(W / 2, H / 2 - 36);
+      ctx.fillStyle = 'rgba(185, 28, 28, 0.92)'; roundRect(ctx, -38, -38, 76, 76, 10); ctx.fill();
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#fffbeb'; ctx.textAlign = 'center'; ctx.font = 'bold 46px serif'; ctx.fillText(inkSealText, 0, 17);
+    }
+    ctx.restore();
+  }
+
+  // Persona 5 / Honkai Style Custom 3D Anime Boss Parry Cut-In Cinema Banner!
+  function drawParryCutIn() {
+    const dur = 0.72;
+    const p = 1 - Math.max(0, Math.min(1, parryCutInTimer / dur));
+    const slideIn = Math.min(1, p / 0.16);
+    const fadeOut = p > 0.76 ? Math.max(0, 1 - (p - 0.76) / 0.24) : 1;
+    const ease = 1 - Math.pow(1 - slideIn, 3);
+    const alpha = fadeOut * 0.97;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Diagonal Vermilion-Ink Cinema Strip across mid-screen
+    ctx.beginPath();
+    ctx.moveTo(0, 184); ctx.lineTo(W, 134); ctx.lineTo(W, 294); ctx.lineTo(0, 344); ctx.closePath();
+    ctx.save();
+    ctx.clip();
+    const bg = ctx.createLinearGradient(0, 134, W, 344);
+    bg.addColorStop(0, '#4c0519'); bg.addColorStop(0.45, '#be123c'); bg.addColorStop(0.85, '#881337'); bg.addColorStop(1, '#1e0610');
+    ctx.fillStyle = bg; ctx.fillRect(0, 120, W, 240);
+
+    // High-Speed Diagonal Anime Impact Speedlines
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.42)';
+    for (let i = 0; i < 16; i++) {
+      const sy = 135 + i * 13 + ((time * 900 + i * 47) % 18);
+      ctx.lineWidth = (i % 3 === 0) ? 3.5 : 1.4;
+      ctx.beginPath(); ctx.moveTo(-40, sy + 28); ctx.lineTo(W + 40, sy - 24); ctx.stroke();
+    }
+
+    // Customized 3D Anime Hero Fierce Cut-In Portrait sliding dynamically from the left!
+    const cutIm = (IMG.customHeroCutin && IMG.customHeroCutin.complete) ? IMG.customHeroCutin : IMG.customHeroPortrait;
+    if (cutIm && cutIm.complete) {
+      const px = -140 + ease * 215;
+      drawGlow(GLOW.gold, px + 185, 242, 165, 0.65);
+      ctx.drawImage(cutIm, px, 132, 368, 230);
+    }
+
+    // Giant Calligraphic Seal + Brush Title on Right Side!
+    const tx = W + 120 - ease * 365;
+    ctx.fillStyle = '#9f1239'; roundRect(ctx, tx - 148, 178, 72, 72, 10); ctx.fill();
     ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = '#fffbeb'; ctx.textAlign = 'center'; ctx.font = 'bold 46px serif'; ctx.fillText(inkSealText, 0, 17);
+    ctx.fillStyle = '#fffbeb'; ctx.textAlign = 'center'; ctx.font = 'bold 44px serif';
+    ctx.fillText('破', tx - 112, 230);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#151c22'; ctx.font = 'bold 40px serif'; ctx.fillText(parryCutInLabel, tx - 56, 224);
+    ctx.fillStyle = '#fef08a'; ctx.fillText(parryCutInLabel, tx - 60, 220);
+    ctx.fillStyle = '#99f6e4'; ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(`${getHero().name} · 3D 渡灯绝技触发`, tx - 58, 248);
+    ctx.restore();
+
+    // Glowing Twin Golden Rim Borders on Top & Bottom of Diagonal Strip
+    ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(0, 184); ctx.lineTo(W, 134); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 344); ctx.lineTo(W, 294); ctx.stroke();
     ctx.restore();
   }
 
@@ -3040,8 +3253,10 @@
   const creatorOverlay = document.getElementById('creatorOverlay');
 
   const FACE_MARK_NAMES = ['无花钿', '朱砂莲花', '鎏金星芒', '青冥剑纹', '眼角泪痣'];
-  const HEADGEAR_NAMES  = ['无头饰', '灵狐双耳', '鎏金步摇', '玄玉发冠', '敦煌宝冠'];
-  const SUIT_NAMES      = ['轻装原版', '古风仙侠披帛装'];
+  const HEADGEAR_NAMES  = ['无头饰', '灵狐双耳', '鎏金步摇', '玄玉发冠', '敦煌宝冠', '仙鹤琉璃冠'];
+  const WEAPON_NAMES    = ['无背饰', '青铜渡灯剑', '绘墨油纸伞', '朱雀鎏金扇', '敦煌飞天琵琶'];
+  const TAIL_NAMES      = ['无尾饰', '九尾灵狐尾'];
+  const SUIT_NAMES      = ['轻装原版', '古风广袖披帛装'];
   const EYE_STYLE_NAMES = ['星眸圆眼', '英气丹凤', '温柔垂眼', '灵狐媚眼', '元气大眼'];
   const EYE_MK_NAMES    = ['清透裸妆', '丹凤朱砂', '敦煌金影', '侠客烟熏'];
   const PUPIL_NAMES     = ['星辉原瞳', '妖狐竖瞳', '樱花花瞳', '日轮金瞳'];
@@ -3064,12 +3279,26 @@
     });
   }
 
+  async function syncStudioBackdrop(moodIdx) {
+    const idx = Number(moodIdx) || 0;
+    document.querySelectorAll('#c3dMoodBar .c3d-mood-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.mood) === idx));
+    const c3dBg = document.getElementById('c3dBgArt');
+    const bgKeys = ['bgTitle', 'bgDunhuangPano', 'bgChanganPano'];
+    if (idx === 1) await loadBundle('ch2');
+    if (idx === 2) await loadBundle('ch3');
+    const key = bgKeys[idx] || 'bgTitle';
+    if (c3dBg && RAW_ASSETS?.[key]?.dataUrl) c3dBg.src = RAW_ASSETS[key].dataUrl;
+  }
+
   function ensureStudio3D() {
     if (studio3d || !window.ANIME3D) return studio3d;
     try {
       const c = document.getElementById('anime3dCanvas');
-      const initP = (saveData.anime3d && saveData.anime3d._vrmVer === 3) ? saveData.anime3d : window.ANIME3D.PRESETS[0].params;
+      const initP = (saveData.anime3d && saveData.anime3d._vrmVer >= 3)
+        ? Object.assign({}, window.ANIME3D.PRESETS[0].params, saveData.anime3d)
+        : window.ANIME3D.PRESETS[0].params;
       studio3d = new window.ANIME3D.Anime3DStudio(c, initP, setCreatorLoading);
+      syncStudioBackdrop(initP.studioMood || 0);
     } catch (e) {
       console.warn('3D Studio init fallback:', e);
     }
@@ -3086,31 +3315,49 @@
     });
   }
 
-  async function bakeCustom3DHero() {
+  async function bakeCustom3DHero(enforceRelicLocks = false) {
     const st = ensureStudio3D();
     if (!st) return false;
     if (st.readyPromise) await st.readyPromise;
-    saveData.anime3d = { ...st.params, _vrmVer: 3 };
+    if (enforceRelicLocks) {
+      let stripped = [];
+      if (st.params.tail === 1 && !hasRelic('tail')) { st.params.tail = 0; stripped.push('九尾灵狐尾'); }
+      if (st.params.eyeColorR >= 0 && !hasRelic('hetero')) { st.params.eyeColorR = -1; stripped.push('异色双瞳'); }
+      if (st.params.headgear === 5 && !hasRelic('crane')) { st.params.headgear = 1; stripped.push('仙鹤琉璃冠'); }
+      if (stripped.length) {
+        st.applyAllCustomizations(false);
+        showToast(`试穿项【${stripped.join('/')}】尚未解锁，已恢复已解锁外观（拾取秘匣或破卷解锁）`);
+      }
+    }
+    saveData.anime3d = { ...st.params, _vrmVer: 4 };
     if (st.params.presetId && HEROES.some(h => h.id === st.params.presetId)) {
       saveData.hero = st.params.presetId;
     }
     persistSave();
     const res = st.bakeSprites();
     if (res.portraitDataUrl) customHeroPortraitUrl = res.portraitDataUrl;
-    const [actIm, r0Im, r1Im, jmpIm, slIm, porIm] = await Promise.all([
+    const [actIm, r0Im, r1Im, r2Im, r3Im, glIm, grIm, slIm, porIm, cutIm] = await Promise.all([
       decodeImgUrl(res.actionDataUrl),
       decodeImgUrl(res.run0 || res.actionDataUrl),
       decodeImgUrl(res.run1 || res.actionDataUrl),
-      decodeImgUrl(res.jump || res.actionDataUrl),
+      decodeImgUrl(res.run2 || res.actionDataUrl),
+      decodeImgUrl(res.run3 || res.actionDataUrl),
+      decodeImgUrl(res.glide || res.jump || res.actionDataUrl),
+      decodeImgUrl(res.grapple || res.glide || res.actionDataUrl),
       decodeImgUrl(res.slash || res.actionDataUrl),
-      decodeImgUrl(res.portraitDataUrl)
+      decodeImgUrl(res.portraitDataUrl),
+      decodeImgUrl(res.cutin || res.portraitDataUrl)
     ]);
     if (actIm) IMG.customHeroAction = actIm;
     if (r0Im)  IMG.customHeroRun0 = r0Im;
     if (r1Im)  IMG.customHeroRun1 = r1Im;
-    if (jmpIm) IMG.customHeroJump = jmpIm;
+    if (r2Im)  IMG.customHeroRun2 = r2Im;
+    if (r3Im)  IMG.customHeroRun3 = r3Im;
+    if (glIm)  { IMG.customHeroGlide = glIm; IMG.customHeroJump = glIm; }
+    if (grIm)  IMG.customHeroGrapple = grIm;
     if (slIm)  IMG.customHeroSlash = slIm;
     if (porIm) IMG.customHeroPortrait = porIm;
+    if (cutIm) IMG.customHeroCutin = cutIm;
     syncPortraitDeck();
     return true;
   }
@@ -3157,14 +3404,21 @@
       body.appendChild(sec);
       return sec;
     };
-    const addChips = (sec, key, names, meshDirty = false) => {
+    const addChips = (sec, key, names, meshDirty = false, lockMap = null) => {
       const row = document.createElement('div'); row.className = 'c3d-chips';
       names.forEach((lbl, idx) => {
+        const relicId = lockMap && lockMap[idx];
+        const isLocked = relicId && !hasRelic(relicId);
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'c3d-chip' + (p[key] === idx ? ' active' : '');
-        b.textContent = lbl;
-        b.onclick = () => { setCreatorParam(key, idx, meshDirty); sfx.chime(idx % 3); renderCreatorControls(); };
+        b.className = 'c3d-chip' + (p[key] === idx ? ' active' : '') + (isLocked ? ' locked' : '');
+        b.textContent = isLocked ? `🔒 ${lbl}` : lbl;
+        b.onclick = () => {
+          setCreatorParam(key, idx, meshDirty);
+          sfx.chime(idx % 3);
+          if (isLocked) showToast(`✦ 试穿【${lbl}】（${RELIC_INFO[relicId].hint}，解锁后永久带入实战）`);
+          renderCreatorControls();
+        };
         row.appendChild(b);
       });
       sec.appendChild(row);
@@ -3208,6 +3462,7 @@
         card.onclick = async () => {
           studio3d.params = Object.assign({}, pr.params);
           sfx.chime(idx);
+          syncStudioBackdrop(pr.params.studioMood || 0);
           syncCreatorHeader();
           renderCreatorControls();
           if (studio3d.loadPresetModel) await studio3d.loadPresetModel(pr.id);
@@ -3247,8 +3502,8 @@
       addSlider(s2, '桃粉腮红', 'blush', 0.0, 1.0, 0.02, false);
       const s3 = addSec('国风额间花钿 / 泪痣');
       addChips(s3, 'foreheadMark', FACE_MARK_NAMES, false);
-      const s4 = addSec('3D 国风头饰 / 灵狐双耳');
-      addChips(s4, 'headgear', HEADGEAR_NAMES, false);
+      const s4 = addSec('3D 国风头饰 / 灵狐双耳 / 秘匣仙鹤冠', hasRelic('crane') ? '仙鹤冠已解锁' : '仙鹤冠可试穿');
+      addChips(s4, 'headgear', HEADGEAR_NAMES, false, { 5: 'crane' });
     } else if (creatorTab === 'eyes') {
       const s1 = addSec('动漫眼型与 3D 眼眶精雕');
       addChips(s1, 'eyeStyle', EYE_STYLE_NAMES, false);
@@ -3259,6 +3514,27 @@
       addChips(s2, 'pupilStyle', PUPIL_NAMES, false);
       addSlider(s2, '瞳孔大小', 'pupilSize', 0.80, 1.24, 0.02, false);
       addSwatches(s2, 'eyeColor', A.EYE_COLORS, false);
+      const heteroLocked = !hasRelic('hetero');
+      const s2h = addSec(heteroLocked ? '🔒 异色双瞳 · 右眼瞳色（二卷秘匣解锁·可试穿）' : '✦ 异色双瞳 · 右眼瞳色（已解锁）');
+      const hRow = document.createElement('div'); hRow.className = 'c3d-swatches';
+      const sameBtn = document.createElement('button');
+      sameBtn.type = 'button'; sameBtn.className = 'c3d-chip' + ((p.eyeColorR === undefined || p.eyeColorR < 0) ? ' active' : '');
+      sameBtn.textContent = '同左眼';
+      sameBtn.onclick = () => { setCreatorParam('eyeColorR', -1, false); sfx.chime(0); renderCreatorControls(); };
+      hRow.appendChild(sameBtn);
+      A.EYE_COLORS.forEach((item, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.title = '右眼·' + item.name;
+        b.className = 'c3d-swatch' + (p.eyeColorR === idx ? ' active' : '') + (heteroLocked ? ' locked' : '');
+        b.style.background = item.hex;
+        b.onclick = () => {
+          setCreatorParam('eyeColorR', idx, false); sfx.chime(1);
+          if (heteroLocked) showToast('✦ 试穿【异色双瞳】（第二卷拾取秘匣或破卷永久解锁）');
+          renderCreatorControls();
+        };
+        hRow.appendChild(b);
+      });
+      s2h.appendChild(hRow);
       const s2b = addSec('国风眼影 / 眼尾妆容');
       addChips(s2b, 'eyeMakeup', EYE_MK_NAMES, false);
       const s3 = addSec('眉形精调（自动同步发色）');
@@ -3278,11 +3554,15 @@
     } else if (creatorTab === 'hair') {
       const s1 = addSec('二次元 MToon 发色（带动态物理飘动）');
       addSwatches(s1, 'hairColor', A.HAIR_COLORS, false);
-      const s2 = addSec('国风仙侠服饰配色与披帛套装');
+      const s2 = addSec('国风广袖仙侠服饰与披帛套装');
       addChips(s2, 'guofengSuit', SUIT_NAMES, false);
       addSwatches(s2, 'outfitColor', A.OUTFIT_THEMES, false);
+      const s2w = addSec('3D 国风背饰武器（免费全开放）');
+      addChips(s2w, 'weapon', WEAPON_NAMES, false);
+      const s2t = addSec('3D 灵狐尾饰（动态轻摆）', hasRelic('tail') ? '已解锁' : '一卷秘匣解锁·可试穿');
+      addChips(s2t, 'tail', TAIL_NAMES, false, { 1: 'tail' });
       const s3 = addSec('3D 头饰配件（随头部自然摆动）');
-      addChips(s3, 'headgear', HEADGEAR_NAMES, false);
+      addChips(s3, 'headgear', HEADGEAR_NAMES, false, { 5: 'crane' });
       const s4 = addSec('切换 3D 角色发型底模', '3 套独立 VRoid 建模');
       const gRow = document.createElement('div'); gRow.className = 'c3d-chips';
       A.PRESETS.forEach((pr, idx) => {
@@ -3342,13 +3622,69 @@
   }
 
   async function confirm3DHero(startRunIfTitle = true) {
-    await bakeCustom3DHero();
+    saveData.hasConfirmed3D = true;
+    await bakeCustom3DHero(true);
     sfx.chime(2);
     const wasPaused = creatorPausedGame;
     closeCreator(true);
-    showToast(`✦ 3D 形象【${getHero().name}】已生效！`);
+    showToast(`✦ 3D 形象【${getHero().name}】7组动画已烘焙生效！`);
     if (startRunIfTitle && !wasPaused && state === 'title') {
       resetRun(false);
+    }
+  }
+
+  async function openPosterModal() {
+    if (!studio3d || !studio3d.renderPoster) return showToast('3D 角色尚未加载完成');
+    const moodIdx = Number(studio3d.params.studioMood) || 0;
+    const bgKeys = ['bgTitle', 'bgDunhuangPano', 'bgChanganPano'];
+    if (moodIdx === 1) await loadBundle('ch2');
+    if (moodIdx === 2) await loadBundle('ch3');
+    const bgIm = IMG[bgKeys[moodIdx]] || IMG.bgTitle || null;
+    const preset = window.ANIME3D?.PRESETS?.find(x => x.id === studio3d.params.presetId) || HEROES[0];
+    const clearedCnt = saveData.cleared.length;
+    const relicCnt = saveData.unlockedRelics.length;
+    const url = studio3d.renderPoster({
+      heroName: preset.name,
+      trait: `${preset.trait} · ${WEAPON_NAMES[studio3d.params.weapon || 0]}`,
+      recordText: `已破 ${clearedCnt}/3 卷 · 古灯秘宝 ${relicCnt}/3 · LANTERNBOUND`,
+      bgImg: bgIm
+    });
+    if (!url) return;
+    document.getElementById('posterPreviewImg').src = url;
+    document.getElementById('btnDownloadPoster').href = url;
+    document.getElementById('posterOverlay').classList.add('open');
+    sfx.chime(2);
+  }
+
+  function openFaceCodeModal() {
+    if (!studio3d || !window.ANIME3D?.encodeFaceCode) return;
+    document.getElementById('faceCodeInput').value = window.ANIME3D.encodeFaceCode(studio3d.params);
+    document.getElementById('codeOverlay').classList.add('open');
+  }
+
+  async function copyCurrentFaceCode() {
+    if (!studio3d || !window.ANIME3D?.encodeFaceCode) return '';
+    const code = window.ANIME3D.encodeFaceCode(studio3d.params);
+    try { await navigator.clipboard.writeText(code); } catch {}
+    showToast('✦ 已复制 3D 捏脸码！发给好友即可一键复刻');
+    return code;
+  }
+
+  async function applyFaceCodeString(codeStr) {
+    if (!studio3d || !window.ANIME3D?.decodeFaceCode) return false;
+    try {
+      const dec = window.ANIME3D.decodeFaceCode(codeStr);
+      studio3d.params = Object.assign({}, window.ANIME3D.PRESETS[0].params, dec);
+      await syncStudioBackdrop(studio3d.params.studioMood || 0);
+      if (studio3d.loadPresetModel) await studio3d.loadPresetModel(studio3d.params.presetId || 'fox');
+      studio3d.applyAllCustomizations(true);
+      renderCreatorControls();
+      sfx.letterRip();
+      showToast('✦ 捏脸码导入成功！已还原同款 3D 造型');
+      return true;
+    } catch {
+      showToast('捏脸码格式无效，请检查是否以 LB3D- 开头');
+      return false;
     }
   }
 
@@ -3362,15 +3698,19 @@
       presetId: pr.id,
       skinTone: ri(A.SKIN_TONES.length),
       faceWidth: rf(0.92, 1.08), chinSharp: rf(0.88, 1.16), cheekFull: rf(0.88, 1.14), blush: rf(0.15, 0.85),
-      foreheadMark: ri(FACE_MARK_NAMES.length), headgear: ri(HEADGEAR_NAMES.length), guofengSuit: 1,
+      foreheadMark: ri(FACE_MARK_NAMES.length), headgear: ri(hasRelic('crane') ? HEADGEAR_NAMES.length : 5),
+      guofengSuit: 1, weapon: 1 + ri(WEAPON_NAMES.length - 1), tail: hasRelic('tail') ? ri(2) : 0, studioMood: ri(3),
       eyeStyle: ri(EYE_STYLE_NAMES.length), eyeSize: rf(0.92, 1.16), eyeSpacing: rf(0.92, 1.08), eyeTilt: rf(-0.14, 0.24),
-      pupilStyle: ri(PUPIL_NAMES.length), pupilSize: rf(0.90, 1.16), eyeColor: ri(A.EYE_COLORS.length), eyeMakeup: ri(EYE_MK_NAMES.length),
+      pupilStyle: ri(PUPIL_NAMES.length), pupilSize: rf(0.90, 1.16), eyeColor: ri(A.EYE_COLORS.length),
+      eyeColorR: hasRelic('hetero') && Math.random() < 0.5 ? ri(A.EYE_COLORS.length) : -1,
+      eyeMakeup: ri(EYE_MK_NAMES.length),
       browStyle: ri(BROW_NAMES.length), browY: rf(-0.18, 0.18), browTilt: rf(-0.2, 0.22),
       noseHeight: rf(0.8, 1.38), noseTip: rf(0.85, 1.38), noseSize: rf(0.85, 1.15),
       mouthStyle: ri(MOUTH_NAMES.length), mouthSize: rf(0.9, 1.16), mouthY: rf(-0.14, 0.14), lipColor: ri(A.LIP_COLORS.length),
       hairColor: ri(A.HAIR_COLORS.length), outfitColor: ri(A.OUTFIT_THEMES.length)
     };
     sfx.chime(1);
+    syncStudioBackdrop(studio3d.params.studioMood);
     renderCreatorControls();
     if (studio3d.loadPresetModel) await studio3d.loadPresetModel(pr.id);
     else studio3d.rebuildCharacter(true);
@@ -3415,7 +3755,25 @@
   document.getElementById('c3dViewFront').onclick = () => { if (studio3d) { studio3d.targetYaw = 0.0; studio3d.targetPitch = 0.04; } };
   document.getElementById('c3dViewProfile').onclick = () => { if (studio3d) { studio3d.setZoom('face'); studio3d.targetYaw = 0.96; studio3d.targetPitch = 0.04; syncCamButtons(); } };
   document.getElementById('c3dRandom').onclick = () => randomize3DHero();
-  document.getElementById('c3dBtnClose').onclick = async () => { await bakeCustom3DHero(); closeCreator(true); };
+  document.getElementById('c3dMoodBar').addEventListener('click', (e) => {
+    const b = e.target.closest('.c3d-mood-btn');
+    if (!b || !studio3d) return;
+    const mIdx = Number(b.dataset.mood) || 0;
+    setCreatorParam('studioMood', mIdx, false);
+    syncStudioBackdrop(mIdx);
+    sfx.chime(mIdx);
+  });
+  document.getElementById('c3dBtnCode').onclick = () => openFaceCodeModal();
+  document.getElementById('c3dBtnPoster').onclick = () => openPosterModal();
+  document.getElementById('btnClosePoster').onclick = () => document.getElementById('posterOverlay').classList.remove('open');
+  document.getElementById('btnCopyCodeFromPoster').onclick = () => copyCurrentFaceCode();
+  document.getElementById('btnCloseCode').onclick = () => document.getElementById('codeOverlay').classList.remove('open');
+  document.getElementById('btnCopyFaceCode').onclick = () => copyCurrentFaceCode();
+  document.getElementById('btnApplyFaceCode').onclick = async () => {
+    const ok = await applyFaceCodeString(document.getElementById('faceCodeInput').value);
+    if (ok) document.getElementById('codeOverlay').classList.remove('open');
+  };
+  document.getElementById('c3dBtnClose').onclick = async () => { saveData.hasConfirmed3D = true; await bakeCustom3DHero(true); closeCreator(true); };
   document.getElementById('c3dBtnConfirm').onclick = () => confirm3DHero(true);
 
   document.getElementById('btnWardrobe').onclick = () => openCreator();
@@ -3481,19 +3839,56 @@
     isVrmReady: () => !!(studio3d && studio3d.currentEntry),
     confirmAndStart: async (chapIdx = 0, atBoss = false) => {
       chapterIdx = chapIdx;
-      await bakeCustom3DHero();
+      saveData.hasConfirmed3D = true;
+      await bakeCustom3DHero(true);
       closeCreator(false);
       await resetRun(atBoss);
     },
+    triggerParryCutIn: () => {
+      if (state !== 'boss') return false;
+      boss.parriedWindow = true; boss.state = 'telegraph_parry'; boss.timer = 0.8;
+      triggerSmartAction();
+      return parryCutInTimer > 0;
+    },
+    collectRelic: () => {
+      const rc = relicChests.find(r => !r.taken);
+      if (rc) { collectRelicChest(rc); return rc.id; }
+      return null;
+    },
+    unlockAllRelics: () => {
+      ['tail', 'hetero', 'crane'].forEach(id => unlockRelic(id, true));
+      renderCreatorControls();
+      return [...saveData.unlockedRelics];
+    },
+    openPoster: () => openPosterModal(),
+    setStudioMood: async (idx) => {
+      if (!studio3d) return;
+      setCreatorParam('studioMood', idx, false);
+      await syncStudioBackdrop(idx);
+      studio3d.renderFrame(0.016);
+    },
+    testFaceCode: async () => {
+      if (!studio3d || !window.ANIME3D) return null;
+      const code = window.ANIME3D.encodeFaceCode(studio3d.params);
+      const ok = await applyFaceCodeString(code);
+      return { ok, len: code.length, prefix: code.slice(0, 10) };
+    },
+    setReturningPlayer: (flag) => { saveData.hasConfirmed3D = !!flag; persistSave(); },
     getCreatorState: () => ({
       open: creatorOpen, tab: creatorTab,
       params: studio3d ? { ...studio3d.params } : null,
+      unlockedRelics: [...saveData.unlockedRelics],
+      hasConfirmed3D: !!saveData.hasConfirmed3D,
       bakedActionW: IMG.customHeroAction ? IMG.customHeroAction.naturalWidth : 0,
       bakedPoses: {
         run0: IMG.customHeroRun0?.naturalWidth || 0,
         run1: IMG.customHeroRun1?.naturalWidth || 0,
-        jump: IMG.customHeroJump?.naturalWidth || 0,
-        slash: IMG.customHeroSlash?.naturalWidth || 0
+        run2: IMG.customHeroRun2?.naturalWidth || 0,
+        run3: IMG.customHeroRun3?.naturalWidth || 0,
+        glide: IMG.customHeroGlide?.naturalWidth || 0,
+        grapple: IMG.customHeroGrapple?.naturalWidth || 0,
+        slash: IMG.customHeroSlash?.naturalWidth || 0,
+        cutin: IMG.customHeroCutin?.naturalWidth || 0
       },
       bakedPortraitW: IMG.customHeroPortrait ? IMG.customHeroPortrait.naturalWidth : 0
     }),
@@ -3502,13 +3897,16 @@
       state, chapter: chapterIdx + 1, chapterName: curChap().name, hero: saveData.hero,
       x: Math.round(player.x), y: Math.round(player.y), hp: player.hp,
       bossName: boss ? boss.name : null, bossHp: boss ? boss.hp : 0,
+      parryCutInTimer: +parryCutInTimer.toFixed(2),
+      unlockedRelics: [...saveData.unlockedRelics],
+      relicsLeft: relicChests.filter(r => !r.taken).length,
       chimesLit, checkpointLit: !!(checkpoint && checkpoint.lit),
       drums: drums.length, platforms: platforms.length, enemies: enemies.filter(e => e.alive).length,
       creatorOpen, hasBaked3D: !!(IMG.customHeroAction && IMG.customHeroAction.naturalWidth > 0)
     })
   };
 
-  // Fast-Boot Splash -> Load Core Immediately -> Open Start-of-Game 3D Anime Character Creator!
+  // Fast-Boot Splash -> Load Core -> First-Time Players Auto-Open 3D Creator, Returning Players Land Directly on Bridge!
   buildLevel();
   persistSave();
   (async function boot() {
@@ -3523,10 +3921,17 @@
     const c3dBg = document.getElementById('c3dBgArt');
     if (c3dBg && RAW_ASSETS?.bgTitle?.dataUrl) c3dBg.src = RAW_ASSETS.bgTitle.dataUrl;
     await waitForAnime3D();
-    // Open Start-of-Game VRM 3D Anime Character Creator immediately!
-    openCreator();
-    if (studio3d && studio3d.readyPromise) await studio3d.readyPromise;
-    await bakeCustom3DHero();
+    if (!saveData.hasConfirmed3D) {
+      // First-time player: launch full 3D Anime Character Creator right away!
+      openCreator();
+      if (studio3d && studio3d.readyPromise) await studio3d.readyPromise;
+      await bakeCustom3DHero(false);
+    } else {
+      // Returning player: straight to Jiangnan Title Bridge with saved 3D hero baked in background!
+      const st = ensureStudio3D();
+      if (st && st.readyPromise) await st.readyPromise;
+      await bakeCustom3DHero(true);
+    }
     syncPortraitDeck();
     if (bar) bar.style.width = '100%';
     if (ov) { ov.classList.add('done'); setTimeout(() => { ov.style.display = 'none'; }, 380); }
